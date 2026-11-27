@@ -143,18 +143,18 @@ export default function EnrollAuthenticator({ auth, resolver, onCancel }: {
         <label className="block text-sm text-gray-700">Código del autenticador
           <input value={totpCode} onChange={event => setTotpCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" className="block w-full mt-1 px-3 py-2 border border-gray-300 rounded-md" />
         </label>
-        <button type="button" disabled={busy} onClick={enroll} className="w-full py-2 rounded-md text-white bg-[#FA8F27] disabled:opacity-70">Registrar autenticador</button>
+        <button type="button" disabled={busy} onClick={enroll} className="w-full py-2 rounded-md text-white bg-[#ff8f26] disabled:opacity-70">Registrar autenticador</button>
       </> : verificationId ? <>
         <p className="text-sm text-gray-700">Introduce el código enviado a tu teléfono registrado.</p>
         <label className="block text-sm text-gray-700">Código SMS
           <input value={phoneCode} onChange={event => setPhoneCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" className="block w-full mt-1 px-3 py-2 border border-gray-300 rounded-md" />
         </label>
-        <button type="button" disabled={busy || !phoneCode.trim()} onClick={verifyPhone} className="w-full py-2 rounded-md text-white bg-[#FA8F27] disabled:opacity-70">Verificar teléfono</button>
+        <button type="button" disabled={busy || !phoneCode.trim()} onClick={verifyPhone} className="w-full py-2 rounded-md text-white bg-[#ff8f26] disabled:opacity-70">Verificar teléfono</button>
       </> : <>
         <p className="text-sm text-gray-700">Primero verifica el teléfono que ya está registrado en Firebase.</p>
         <p className="text-sm text-gray-700">Completa la verificación antes de solicitar el código SMS.</p>
         <div ref={captchaContainer} />
-        <button type="button" disabled={busy || !captchaReady || !captchaSolved} onClick={sendCode} className="w-full py-2 rounded-md text-white bg-[#FA8F27] disabled:opacity-70">Enviar código SMS</button>
+        <button type="button" disabled={busy || !captchaReady || !captchaSolved} onClick={sendCode} className="w-full py-2 rounded-md text-white bg-[#ff8f26] disabled:opacity-70">Enviar código SMS</button>
         {error && !captchaReady && <button type="button" disabled={busy} onClick={() => setCaptchaAttempt(attempt => attempt + 1)} className="w-full text-sm text-gray-600">Reintentar reCAPTCHA</button>}
       </>}
       {error && <p role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded-md">{error}</p>}

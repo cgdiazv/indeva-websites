@@ -245,7 +245,7 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={event => setEmail(event.target.value)}
-                    className="block w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:border-[#FA8F27] focus:ring-1 focus:ring-[#FA8F27] outline-none"
+                    className="block w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26] outline-none"
                   />
                 </label>
                 <label className="block text-sm font-medium text-gray-700">
@@ -256,7 +256,7 @@ export default function LoginPage() {
                     required
                     value={password}
                     onChange={event => setPassword(event.target.value)}
-                    className="block w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:border-[#FA8F27] focus:ring-1 focus:ring-[#FA8F27] outline-none"
+                    className="block w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26] outline-none"
                   />
                 </label>
               </>
@@ -269,7 +269,7 @@ export default function LoginPage() {
                 {busy ? (
                   /* Processing loader replacing the 6 input boxes */
                   <div className="h-16 flex flex-col items-center justify-center gap-2 bg-orange-50/60 rounded-xl border border-orange-200/80 transition-all">
-                    <LoadingSpinner className="w-6 h-6 text-[#FA8F27]" />
+                    <LoadingSpinner className="w-6 h-6 text-[#ff8f26]" />
                     <span className="text-xs font-medium text-orange-600 animate-pulse">
                       Verificando código...
                     </span>
@@ -291,7 +291,7 @@ export default function LoginPage() {
                         onKeyDown={e => handleKeyDown(index, e)}
                         onPaste={handlePaste}
                         onFocus={e => e.target.select()}
-                        className="w-11 h-14 sm:w-12 sm:h-14 text-center text-2xl font-bold text-gray-900 bg-white border border-gray-300 rounded-lg focus:border-[#FA8F27] focus:ring-2 focus:ring-[#FA8F27]/20 outline-none transition-all shadow-xs"
+                        className="w-11 h-14 sm:w-12 sm:h-14 text-center text-2xl font-bold text-gray-900 bg-white border border-gray-300 rounded-lg focus:border-[#ff8f26] focus:ring-2 focus:ring-[#ff8f26]/20 outline-none transition-all shadow-xs"
                       />
                     ))}
                   </div>
@@ -308,7 +308,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={busy || (Boolean(resolver) && code.length < 6)}
-              className="w-full py-2.5 rounded-md text-white font-medium bg-[#FA8F27] hover:bg-[#e07d1f] disabled:opacity-70 transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:cursor-not-allowed"
+              className="w-full py-2.5 rounded-md text-white font-medium bg-[#ff8f26] hover:bg-[#e57b18] disabled:opacity-70 transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:cursor-not-allowed"
             >
               {busy ? (
                 <>

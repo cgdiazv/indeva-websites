@@ -308,7 +308,7 @@ async function sendRenewalReminderEmailInternal(hostingId: string, customMessage
                   
                   <!-- Header -->
                   <tr>
-                    <td style="padding: 35px 40px 25px 40px; background: linear-gradient(135deg, #FA8F27 0%, #f97316 100%); text-align: center;">
+                    <td style="padding: 35px 40px 25px 40px; background: linear-gradient(135deg, #ff8f26 0%, #f97316 100%); text-align: center;">
                       <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Indeva Websites</h1>
                       <p style="margin: 6px 0 0 0; color: #ffedd5; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px;">Hosting Subscription Renewal Notice</p>
                     </td>
@@ -357,7 +357,7 @@ async function sendRenewalReminderEmailInternal(hostingId: string, customMessage
 
                       <!-- Payment Button -->
                       <div style="text-align: center; margin: 32px 0 20px 0;">
-                        <a href="${paymentUrl}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #FA8F27 0%, #ea580c 100%); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 14px 32px; border-radius: 10px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35); letter-spacing: 0.2px;">
+                        <a href="${paymentUrl}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #ff8f26 0%, #ea580c 100%); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 14px 32px; border-radius: 10px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35); letter-spacing: 0.2px;">
                           Pay & Renew Hosting ($${account.amount.toFixed(2)}) →
                         </a>
                       </div>
@@ -488,7 +488,7 @@ export async function sendWelcomeEmail(hostingId: string, customMessage?: string
                   
                   <!-- Header -->
                   <tr>
-                    <td style="padding: 38px 40px 28px 40px; background: linear-gradient(135deg, #FA8F27 0%, #f97316 100%); text-align: center;">
+                    <td style="padding: 38px 40px 28px 40px; background: linear-gradient(135deg, #ff8f26 0%, #f97316 100%); text-align: center;">
                       <h1 style="margin: 0; color: #ffffff; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">Indeva Websites</h1>
                       <p style="margin: 8px 0 0 0; color: #ffedd5; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px;">Official Web Hosting Confirmation</p>
                     </td>
@@ -592,7 +592,7 @@ export async function sendWelcomeEmail(hostingId: string, customMessage?: string
 
                       <!-- Visit Website CTA Button -->
                       <div style="text-align: center; margin: 28px 0 20px 0;">
-                        <a href="https://${account.domain}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #FA8F27 0%, #ea580c 100%); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 13px 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); letter-spacing: 0.2px;">
+                        <a href="https://${account.domain}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #ff8f26 0%, #ea580c 100%); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 13px 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); letter-spacing: 0.2px;">
                           Visit Your Website (${account.domain}) →
                         </a>
                       </div>

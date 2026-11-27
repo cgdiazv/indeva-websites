@@ -22,7 +22,7 @@ export default function CopyLinkButton() {
   return (
     <button
       onClick={copyLink}
-      className="hover:text-[#F06A1A] transition-colors"
+      className="hover:text-[#ff8f26] transition-colors"
       aria-live="polite"
     >
       {copyStatus === 'copied'

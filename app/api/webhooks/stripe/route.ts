@@ -99,7 +99,7 @@ export async function POST(request: Request) {
             subject: `Your Receipt for Order #${orderNumber}`,
             html: `
               <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
-                <h2 style="color: #fa8f27; text-align: center;">Thank You for Your Purchase!</h2>
+                <h2 style="color: #ff8f26; text-align: center;">Thank You for Your Purchase!</h2>
                 <p>Hi ${customerName},</p>
                 <p>We've successfully processed your payment. Here are your order details:</p>
                 

@@ -27,7 +27,7 @@ export default function PortfolioPage() {
   });
 
   return (
-    <div className="bg-white text-slate-900 selection:bg-[#F06A1A] selection:text-white">
+    <div className="bg-white text-slate-900 selection:bg-[#ff8f26] selection:text-white">
       {/* Header Section matching Figma */}
       <section className="py-20 lg:py-28 border-b border-slate-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
@@ -49,7 +49,7 @@ export default function PortfolioPage() {
                 onClick={() => setActiveCategory(category)}
                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${
                   activeCategory === category
-                    ? 'bg-[#F06A1A] text-white shadow-sm'
+                    ? 'bg-[#ff8f26] text-white shadow-sm'
                     : 'bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -111,7 +111,7 @@ export default function PortfolioPage() {
                   </div>
 
                   {/* Title & Description */}
-                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 group-hover:text-[#F06A1A] transition-colors mb-3">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 group-hover:text-[#ff8f26] transition-colors mb-3">
                     {project.title}
                   </h3>
 
@@ -131,7 +131,7 @@ export default function PortfolioPage() {
                         {tag}
                       </span>
                     ))}
-                    <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-orange-50 text-[#F06A1A]">
+                    <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-orange-50 text-[#ff8f26]">
                       Modern Stack
                     </span>
                     <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600">
@@ -154,7 +154,7 @@ export default function PortfolioPage() {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-800 bg-slate-100 hover:bg-[#F06A1A] hover:text-white transition-all duration-200"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-800 bg-slate-100 hover:bg-[#ff8f26] hover:text-white transition-all duration-200"
                     >
                       <span>View Live Site</span>
                       <ArrowUpRight className="w-4 h-4" />
@@ -229,7 +229,7 @@ export default function PortfolioPage() {
             <div className="flex flex-col sm:items-start lg:items-end gap-3 flex-shrink-0">
               <Link
                 href="/book-free-audit"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-lg transition-all active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-lg transition-all active:scale-[0.98]"
               >
                 <span>Book 15-Min Audit</span>
                 <ArrowUpRight className="w-5 h-5" />

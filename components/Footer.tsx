@@ -24,7 +24,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-[#0B1220] text-white border-t border-slate-800/80 mt-auto selection:bg-[#F06A1A] selection:text-white">
+    <footer className="bg-[#0B1220] text-white border-t border-slate-800/80 mt-auto selection:bg-[#ff8f26] selection:text-white">
       {/* Newsletter / Engineering notes section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 border-b border-slate-800/80">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center justify-between">
@@ -57,12 +57,12 @@ export default function Footer() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Your work email"
-                    className="w-full bg-[#121B2C] border border-slate-700/80 rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#F06A1A] focus:ring-1 focus:ring-[#F06A1A] pr-12 transition-all"
+                    className="w-full bg-[#121B2C] border border-slate-700/80 rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26] pr-12 transition-all"
                   />
                   <button
                     type="submit"
                     aria-label="Subscribe to newsletter"
-                    className="absolute right-2 p-2 rounded-lg bg-[#F06A1A] text-white hover:bg-[#dc580b] transition-all hover:scale-105 active:scale-95 flex items-center justify-center"
+                    className="absolute right-2 p-2 rounded-lg bg-[#ff8f26] text-white hover:bg-[#e57b18] transition-all hover:scale-105 active:scale-95 flex items-center justify-center"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -80,48 +80,12 @@ export default function Footer() {
 
       {/* Main links and brand representation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-8 items-start">
           
-          {/* Mobile phone teaser card preview from Figma */}
-          <div className="lg:col-span-4 flex justify-center lg:justify-start">
-            <div className="w-full max-w-[280px] bg-gradient-to-b from-slate-900 to-black p-4 rounded-2xl border border-slate-800 shadow-2xl relative overflow-hidden group">
-              <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono mb-3">
-                <span>3:16</span>
-                <span className="flex items-center gap-1">
-                  <span>●●●</span>
-                </span>
-              </div>
-              <div className="space-y-1 mb-4">
-                <span className="text-xs font-bold text-slate-300">indeva.</span>
-                <h4 className="text-xl font-extrabold text-white leading-tight">
-                  Built for what&apos;s next.
-                </h4>
-              </div>
-              <div className="aspect-[4/3] rounded-xl bg-slate-800/80 border border-slate-700/60 overflow-hidden relative mb-4">
-                <img
-                  src="/enterprise_platform_minimal.jpg"
-                  alt="Enterprise Platform preview"
-                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-              </div>
-              <Link
-                href="/book-free-audit"
-                className="flex items-center justify-between w-full py-2.5 px-3 rounded-lg bg-[#F06A1A] hover:bg-[#dc580b] text-white text-xs font-semibold transition-colors"
-              >
-                <span>Let&apos;s build better</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-              <p className="text-[10px] text-slate-400 text-center mt-2.5">
-                Engineering clarity. Designing possibility.
-              </p>
-            </div>
-          </div>
-
           {/* Indeva brand identity */}
-          <div className="lg:col-span-4 space-y-4">
+          <div className="md:col-span-6 lg:col-span-6 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full overflow-hidden bg-[#FA8F27] flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 rounded-full overflow-hidden bg-[#ff8f26] flex items-center justify-center flex-shrink-0">
                 <img
                   src="/logo-indeva.png"
                   alt="Indeva Websites"
@@ -143,7 +107,7 @@ export default function Footer() {
                 href="https://indevasa.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-[#F06A1A] transition-colors"
+                className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-[#ff8f26] transition-colors"
               >
                 <span>indevasa.com</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -157,51 +121,51 @@ export default function Footer() {
           </div>
 
           {/* Navigation Links Columns */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="md:col-span-3 lg:col-span-3 space-y-3">
             <h5 className="text-xs font-mono uppercase tracking-wider text-slate-400">
               Explore
             </h5>
             <ul className="space-y-2 text-sm text-slate-300">
               <li>
-                <Link href="/about-us" className="hover:text-[#F06A1A] transition-colors">
+                <Link href="/about-us" className="hover:text-[#ff8f26] transition-colors">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-[#F06A1A] transition-colors">
+                <Link href="/services" className="hover:text-[#ff8f26] transition-colors">
                   Services
                 </Link>
               </li>
               <li>
-                <Link href="/portfolio" className="hover:text-[#F06A1A] transition-colors">
+                <Link href="/portfolio" className="hover:text-[#ff8f26] transition-colors">
                   Portfolio
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="hover:text-[#F06A1A] transition-colors">
+                <Link href="/blog" className="hover:text-[#ff8f26] transition-colors">
                   Blog
                 </Link>
               </li>
               <li>
-                <Link href="/book-free-audit" className="hover:text-[#F06A1A] transition-colors">
+                <Link href="/book-free-audit" className="hover:text-[#ff8f26] transition-colors">
                   Contact
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="lg:col-span-2 space-y-3">
+          <div className="md:col-span-3 lg:col-span-3 space-y-3">
             <h5 className="text-xs font-mono uppercase tracking-wider text-slate-400">
               The details
             </h5>
             <ul className="space-y-2 text-sm text-slate-300">
               <li>
-                <Link href="/book-free-audit" className="hover:text-[#F06A1A] transition-colors">
+                <Link href="/book-free-audit" className="hover:text-[#ff8f26] transition-colors">
                   Privacy policy
                 </Link>
               </li>
               <li>
-                <Link href="/book-free-audit" className="hover:text-[#F06A1A] transition-colors">
+                <Link href="/book-free-audit" className="hover:text-[#ff8f26] transition-colors">
                   Terms of use
                 </Link>
               </li>
@@ -225,7 +189,7 @@ export default function Footer() {
             </h2>
             <Link
               href="/book-free-audit"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono text-slate-400 hover:text-[#F06A1A] transition-colors pt-2"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono text-slate-400 hover:text-[#ff8f26] transition-colors pt-2"
             >
               <span>Engineered to keep improving.</span>
               <ArrowUpRight className="w-3.5 h-3.5" />

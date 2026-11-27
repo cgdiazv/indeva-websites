@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function AboutUsPage() {
   return (
-    <div className="bg-white text-slate-900 selection:bg-[#F06A1A] selection:text-white">
+    <div className="bg-white text-slate-900 selection:bg-[#ff8f26] selection:text-white">
       {/* Hero / Philosophy Introduction */}
       <section className="py-20 lg:py-28 border-b border-slate-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
@@ -25,7 +25,7 @@ export default function AboutUsPage() {
           <div className="pt-4 flex justify-center gap-4">
             <Link
               href="/book-free-audit"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-sm transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-sm transition-all"
             >
               <span>Book Free Audit</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -61,7 +61,7 @@ export default function AboutUsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* 01 */}
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#F06A1A] block mb-6">01</span>
+              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">01</span>
               <h3 className="text-xl font-bold text-slate-900 mb-3">Built For Longevity</h3>
               <p className="text-slate-600 text-sm leading-relaxed">
                 A durable foundation, not another rebuild. Decoupled systems evolve with your business, without locking you into a platform or disposable themes.
@@ -70,7 +70,7 @@ export default function AboutUsPage() {
 
             {/* 02 */}
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#F06A1A] block mb-6">02</span>
+              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">02</span>
               <h3 className="text-xl font-bold text-slate-900 mb-3">Lean Thinking & Kaizen</h3>
               <p className="text-slate-600 text-sm leading-relaxed">
                 Remove waste. Make room for progress. We simplify workflows and continuously improve what matters, eliminating operational bottlenecks.
@@ -79,7 +79,7 @@ export default function AboutUsPage() {
 
             {/* 03 */}
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#F06A1A] block mb-6">03</span>
+              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">03</span>
               <h3 className="text-xl font-bold text-slate-900 mb-3">Avant-Garde Innovation</h3>
               <p className="text-slate-600 text-sm leading-relaxed">
                 Forward-looking interfaces, built for everyone. Accessible, WCAG-compliant experiences make modern web innovation truly valuable.
@@ -88,7 +88,7 @@ export default function AboutUsPage() {
 
             {/* 04 */}
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#F06A1A] block mb-6">04</span>
+              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">04</span>
               <h3 className="text-xl font-bold text-slate-900 mb-3">Strategic Partnership</h3>
               <p className="text-slate-600 text-sm leading-relaxed">
                 An engineering ally, not a passive handoff. We connect your commercial ambitions to thoughtful, high-conversion technical decisions.
@@ -97,7 +97,7 @@ export default function AboutUsPage() {
 
             {/* 05 */}
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#F06A1A] block mb-6">05</span>
+              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">05</span>
               <h3 className="text-xl font-bold text-slate-900 mb-3">Data-Driven Integrity</h3>
               <p className="text-slate-600 text-sm leading-relaxed">
                 No vanity metrics. Clear baselines, honest reporting and measurable conversion signals guide every architectural iteration.
@@ -121,7 +121,7 @@ export default function AboutUsPage() {
               <div className="pt-6">
                 <Link
                   href="/book-free-audit"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F06A1A] hover:text-[#dc580b] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#ff8f26] hover:text-[#e57b18] transition-colors"
                 >
                   <span>Start a conversation</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -150,7 +150,7 @@ export default function AboutUsPage() {
 
             <Link
               href="/book-free-audit"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-lg transition-all active:scale-[0.98] flex-shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-lg transition-all active:scale-[0.98] flex-shrink-0"
             >
               <span>Book 15-Min Audit</span>
               <ArrowUpRight className="w-5 h-5" />

@@ -3,7 +3,7 @@ import { ArrowUpRight } from '@/components/icons/ArrowIcons';
 
 export default function Home() {
   return (
-    <div className="bg-white text-slate-900 selection:bg-[#F06A1A] selection:text-white">
+    <div className="bg-white text-slate-900 selection:bg-[#ff8f26] selection:text-white">
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -28,7 +28,7 @@ export default function Home() {
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <Link
                   href="/book-free-audit"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-sm hover:shadow transition-all duration-200 active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-sm hover:shadow transition-all duration-200 active:scale-[0.98]"
                 >
                   <span>Book 15-Min Audit</span>
                   <ArrowUpRight className="w-5 h-5" />
@@ -52,7 +52,7 @@ export default function Home() {
             <div className="lg:col-span-5 flex justify-center">
               <div className="w-full max-w-md bg-[#0C1322] text-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-800 relative overflow-hidden group">
                 {/* Background glow */}
-                <div className="absolute -top-24 -right-24 w-52 h-52 bg-[#F06A1A]/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -top-24 -right-24 w-52 h-52 bg-[#ff8f26]/15 rounded-full blur-3xl pointer-events-none" />
                 
                 {/* Header status bar */}
                 <div className="flex items-center justify-between pb-6 border-b border-slate-800/80">
@@ -77,7 +77,7 @@ export default function Home() {
                   </div>
 
                   {/* Circular indicator with lightning */}
-                  <div className="w-16 h-16 rounded-full border-2 border-[#F06A1A] bg-[#F06A1A]/10 flex items-center justify-center text-[#F06A1A] shadow-inner">
+                  <div className="w-16 h-16 rounded-full border-2 border-[#ff8f26] bg-[#ff8f26]/10 flex items-center justify-center text-[#ff8f26] shadow-inner">
                     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                     </svg>
@@ -94,8 +94,8 @@ export default function Home() {
                     <svg viewBox="0 0 300 50" className="w-full h-full overflow-visible">
                       <defs>
                         <linearGradient id="sparklineGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#F06A1A" stopOpacity="0.25" />
-                          <stop offset="100%" stopColor="#F06A1A" stopOpacity="0.0" />
+                          <stop offset="0%" stopColor="#ff8f26" stopOpacity="0.25" />
+                          <stop offset="100%" stopColor="#ff8f26" stopOpacity="0.0" />
                         </linearGradient>
                       </defs>
                       <path
@@ -105,7 +105,7 @@ export default function Home() {
                       <path
                         d="M0,38 L18,42 L36,35 L54,40 L72,32 L90,36 L108,27 L126,31 L144,21 L162,26 L180,18 L198,22 L216,14 L234,17 L252,10 L270,14 L288,8 L300,6"
                         fill="none"
-                        stroke="#F06A1A"
+                        stroke="#ff8f26"
                         strokeWidth="2"
                         strokeLinecap="square"
                         strokeLinejoin="miter"
@@ -145,19 +145,19 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs sm:text-sm font-medium text-slate-700">
             <div className="flex items-center gap-2">
-              <span className="text-[#F06A1A] font-bold text-base">+</span>
+              <span className="text-[#ff8f26] font-bold text-base">+</span>
               <span>Decoupled architecture</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[#F06A1A] font-bold text-base">+</span>
+              <span className="text-[#ff8f26] font-bold text-base">+</span>
               <span>Lean operations</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[#F06A1A] font-bold text-base">+</span>
+              <span className="text-[#ff8f26] font-bold text-base">+</span>
               <span>Accessible experiences</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[#F06A1A] font-bold text-base">+</span>
+              <span className="text-[#ff8f26] font-bold text-base">+</span>
               <span>Measurable growth</span>
             </div>
           </div>
@@ -186,8 +186,8 @@ export default function Home() {
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-8">
-                  <span className="text-4xl font-extrabold text-[#F06A1A]">01</span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center">
+                  <span className="text-4xl font-extrabold text-[#ff8f26]">01</span>
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
@@ -204,8 +204,8 @@ export default function Home() {
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-8">
-                  <span className="text-4xl font-extrabold text-[#F06A1A]">02</span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center">
+                  <span className="text-4xl font-extrabold text-[#ff8f26]">02</span>
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
@@ -222,8 +222,8 @@ export default function Home() {
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-8">
-                  <span className="text-4xl font-extrabold text-[#F06A1A]">03</span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center">
+                  <span className="text-4xl font-extrabold text-[#ff8f26]">03</span>
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
@@ -240,8 +240,8 @@ export default function Home() {
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-8">
-                  <span className="text-4xl font-extrabold text-[#F06A1A]">04</span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center">
+                  <span className="text-4xl font-extrabold text-[#ff8f26]">04</span>
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
@@ -258,8 +258,8 @@ export default function Home() {
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-8">
-                  <span className="text-4xl font-extrabold text-[#F06A1A]">05</span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center">
+                  <span className="text-4xl font-extrabold text-[#ff8f26]">05</span>
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
@@ -289,7 +289,7 @@ export default function Home() {
               <div className="pt-8">
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F06A1A] hover:text-[#dc580b] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#ff8f26] hover:text-[#e57b18] transition-colors"
                 >
                   <span>Explore our services</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -341,7 +341,7 @@ export default function Home() {
             <div className="lg:col-span-6">
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-lg">
                 <div className="flex items-center gap-2 mb-6">
-                  <span className="px-3 py-1 rounded-md text-xs font-medium bg-orange-50 text-[#F06A1A] border border-orange-200/50">
+                  <span className="px-3 py-1 rounded-md text-xs font-medium bg-orange-50 text-[#ff8f26] border border-orange-200/50">
                     Modern architecture
                   </span>
                   <span className="px-3 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200/60">
@@ -353,13 +353,13 @@ export default function Home() {
                   {/* Layer 1: Experience Layer */}
                   <Link
                     href="/services"
-                    className="block p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-[#F06A1A]/60 bg-white hover:bg-orange-50/20 transition-all group"
+                    className="block p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-[#ff8f26]/60 bg-white hover:bg-orange-50/20 transition-all group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-slate-900 text-base group-hover:text-[#F06A1A] transition-colors">
+                      <span className="font-bold text-slate-900 text-base group-hover:text-[#ff8f26] transition-colors">
                         Experience layer
                       </span>
-                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#F06A1A] transition-colors" />
+                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#ff8f26] transition-colors" />
                     </div>
                     <p className="text-xs sm:text-sm text-slate-500 font-mono">
                       Modern frontend · Fast, accessible interfaces
@@ -369,13 +369,13 @@ export default function Home() {
                   {/* Layer 2: Content & Operations */}
                   <Link
                     href="/services"
-                    className="block p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-[#F06A1A]/60 bg-white hover:bg-orange-50/20 transition-all group"
+                    className="block p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-[#ff8f26]/60 bg-white hover:bg-orange-50/20 transition-all group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-slate-900 text-base group-hover:text-[#F06A1A] transition-colors">
+                      <span className="font-bold text-slate-900 text-base group-hover:text-[#ff8f26] transition-colors">
                         Content & operations
                       </span>
-                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#F06A1A] transition-colors" />
+                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#ff8f26] transition-colors" />
                     </div>
                     <p className="text-xs sm:text-sm text-slate-500 font-mono">
                       Headless CMS · CRM · Payments
@@ -385,13 +385,13 @@ export default function Home() {
                   {/* Layer 3: Cloud Foundation */}
                   <Link
                     href="/services"
-                    className="block p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-[#F06A1A]/60 bg-white hover:bg-orange-50/20 transition-all group"
+                    className="block p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-[#ff8f26]/60 bg-white hover:bg-orange-50/20 transition-all group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-slate-900 text-base group-hover:text-[#F06A1A] transition-colors">
+                      <span className="font-bold text-slate-900 text-base group-hover:text-[#ff8f26] transition-colors">
                         Cloud foundation
                       </span>
-                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#F06A1A] transition-colors" />
+                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#ff8f26] transition-colors" />
                     </div>
                     <p className="text-xs sm:text-sm text-slate-500 font-mono">
                       Serverless functions · Edge delivery
@@ -413,7 +413,7 @@ export default function Home() {
       <section className="py-16 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-[#0C1322] text-white rounded-3xl p-8 sm:p-12 lg:p-16 border border-slate-800 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-[#F06A1A]/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-0 right-0 w-96 h-96 bg-[#ff8f26]/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="max-w-2xl space-y-3">
@@ -431,7 +431,7 @@ export default function Home() {
               <div className="flex flex-col sm:items-start lg:items-end gap-3 flex-shrink-0">
                 <Link
                   href="/book-free-audit"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-lg transition-all active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-lg transition-all active:scale-[0.98]"
                 >
                   <span>Book 15-Min Audit</span>
                   <ArrowUpRight className="w-5 h-5" />

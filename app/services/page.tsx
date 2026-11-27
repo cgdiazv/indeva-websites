@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function ServicesPage() {
   return (
-    <div className="bg-white text-slate-900 selection:bg-[#F06A1A] selection:text-white">
+    <div className="bg-white text-slate-900 selection:bg-[#ff8f26] selection:text-white">
       {/* Header Section */}
       <section className="py-20 lg:py-28 border-b border-slate-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
@@ -36,7 +36,7 @@ export default function ServicesPage() {
                   <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
                     01 / Engineering capability
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center font-mono font-bold text-sm">
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center font-mono font-bold text-sm">
                     &lt;/&gt;
                   </div>
                 </div>
@@ -81,7 +81,7 @@ export default function ServicesPage() {
                   <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
                     02 / Engineering capability
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center font-bold">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                     </svg>
@@ -103,7 +103,7 @@ export default function ServicesPage() {
                   </span>
                   <div className="grid grid-cols-3 gap-3 text-center">
                     <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-xs">
-                      <div className="w-7 h-7 mx-auto mb-1.5 rounded-md bg-orange-50 text-[#F06A1A] flex items-center justify-center text-sm font-bold">
+                      <div className="w-7 h-7 mx-auto mb-1.5 rounded-md bg-orange-50 text-[#ff8f26] flex items-center justify-center text-sm font-bold">
                         💳
                       </div>
                       <span className="text-xs font-bold text-slate-800 block">Payment</span>
@@ -145,7 +145,7 @@ export default function ServicesPage() {
                   <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
                     03 / Engineering capability
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
                     </svg>
@@ -195,7 +195,7 @@ export default function ServicesPage() {
                   <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
                     04 / Engineering capability
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#F06A1A] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -228,7 +228,7 @@ export default function ServicesPage() {
                   </div>
 
                   <div className="w-full bg-slate-200 h-1.5 rounded-full mt-4 overflow-hidden">
-                    <div className="bg-[#F06A1A] h-full w-[94%]" />
+                    <div className="bg-[#ff8f26] h-full w-[94%]" />
                   </div>
                 </div>
               </div>
@@ -264,7 +264,7 @@ export default function ServicesPage() {
             <div className="grid grid-cols-12 bg-[#0C1322] text-white p-4 sm:p-6 text-xs sm:text-sm font-semibold">
               <div className="col-span-3 text-slate-400">The difference</div>
               <div className="col-span-4 sm:col-span-4 text-slate-300">Legacy monolithic systems</div>
-              <div className="col-span-5 sm:col-span-5 text-[#F06A1A] font-bold">Indeva modern architecture</div>
+              <div className="col-span-5 sm:col-span-5 text-[#ff8f26] font-bold">Indeva modern architecture</div>
             </div>
 
             <div className="divide-y divide-slate-100 bg-white text-xs sm:text-sm">
@@ -315,7 +315,7 @@ export default function ServicesPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
               <div>
-                <span className="text-xs font-mono text-[#F06A1A] uppercase tracking-wider block mb-4">
+                <span className="text-xs font-mono text-[#ff8f26] uppercase tracking-wider block mb-4">
                   01 / Discover
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 mb-3">Discover</h3>
@@ -327,7 +327,7 @@ export default function ServicesPage() {
 
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
               <div>
-                <span className="text-xs font-mono text-[#F06A1A] uppercase tracking-wider block mb-4">
+                <span className="text-xs font-mono text-[#ff8f26] uppercase tracking-wider block mb-4">
                   02 / Engineer
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 mb-3">Engineer</h3>
@@ -339,7 +339,7 @@ export default function ServicesPage() {
 
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
               <div>
-                <span className="text-xs font-mono text-[#F06A1A] uppercase tracking-wider block mb-4">
+                <span className="text-xs font-mono text-[#ff8f26] uppercase tracking-wider block mb-4">
                   03 / Validate
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 mb-3">Validate</h3>
@@ -351,7 +351,7 @@ export default function ServicesPage() {
 
             <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
               <div>
-                <span className="text-xs font-mono text-[#F06A1A] uppercase tracking-wider block mb-4">
+                <span className="text-xs font-mono text-[#ff8f26] uppercase tracking-wider block mb-4">
                   04 / Improve
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 mb-3">Improve</h3>
@@ -383,7 +383,7 @@ export default function ServicesPage() {
             <div className="flex flex-col sm:items-start lg:items-end gap-3 flex-shrink-0">
               <Link
                 href="/book-free-audit"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-lg transition-all active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-lg transition-all active:scale-[0.98]"
               >
                 <span>Book 15-Min Audit</span>
                 <ArrowUpRight className="w-5 h-5" />

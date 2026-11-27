@@ -60,7 +60,7 @@ export async function POST(request: Request) {
       <style>
         body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; }
         .container { width: 100%; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; }
-        .header { background-color: #f8f9fa; padding: 20px; border-bottom: 2px solid #ff8c00; }
+        .header { background-color: #f8f9fa; padding: 20px; border-bottom: 2px solid #ff8f26; }
         .header h2 { margin: 0; color: #222; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; }
         .content { padding: 20px; }
         .data-table { width: 100%; border-collapse: collapse; }
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
         .value { color: #000; }
         .message-box { background-color: #fdfdfd; border: 1px inset #eee; padding: 15px; margin-top: 10px; font-style: italic; white-space: pre-wrap; }
         .footer { background-color: #f8f9fa; padding: 15px; font-size: 12px; color: #888; text-align: center; }
-        .badge { background: #ff8c00; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+        .badge { background: #ff8f26; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
       </style>
       </head>
       <body>

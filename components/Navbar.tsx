@@ -37,7 +37,7 @@ export default function Navbar() {
           
           {/* Logo matching Figma design */}
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-full overflow-hidden bg-[#FA8F27] flex items-center justify-center shadow-sm transition-transform duration-200 group-hover:scale-105 flex-shrink-0">
+            <div className="w-9 h-9 rounded-full overflow-hidden bg-[#ff8f26] flex items-center justify-center shadow-sm transition-transform duration-200 group-hover:scale-105 flex-shrink-0">
               <img
                 src="/logo-indeva.png"
                 alt="Indeva Websites"
@@ -45,7 +45,7 @@ export default function Navbar() {
               />
             </div>
             <div className="flex flex-col leading-none">
-              <span className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#F06A1A] transition-colors">
+              <span className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#ff8f26] transition-colors">
                 indeva
               </span>
               <span className="text-[10px] font-medium tracking-wider text-slate-400 uppercase -mt-0.5">
@@ -64,7 +64,7 @@ export default function Navbar() {
                   href={link.href}
                   className={`px-3.5 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
                     isActive
-                      ? 'text-[#F06A1A] font-semibold bg-orange-50/60'
+                      ? 'text-[#ff8f26] font-semibold bg-orange-50/60'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
@@ -78,7 +78,7 @@ export default function Navbar() {
           <div className="hidden md:flex items-center">
             <Link
               href="/book-free-audit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-sm hover:shadow transition-all duration-200 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-sm hover:shadow transition-all duration-200 active:scale-[0.98]"
             >
               <span>Book Free Audit</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -89,7 +89,7 @@ export default function Navbar() {
           <div className="md:hidden flex items-center">
             <button 
               onClick={toggleDrawer} 
-              className="p-2 rounded-lg text-slate-700 hover:text-[#F06A1A] hover:bg-slate-100 focus:outline-none transition-colors" 
+              className="p-2 rounded-lg text-slate-700 hover:text-[#ff8f26] hover:bg-slate-100 focus:outline-none transition-colors" 
               aria-label="Open mobile menu"
             >
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -116,7 +116,7 @@ export default function Navbar() {
       >
         <div className="flex items-center justify-between h-20 px-6 border-b border-gray-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full overflow-hidden bg-[#FA8F27] flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-full overflow-hidden bg-[#ff8f26] flex items-center justify-center flex-shrink-0">
               <img
                 src="/logo-indeva.png"
                 alt="Indeva Websites"
@@ -150,12 +150,12 @@ export default function Navbar() {
                 onClick={closeDrawer} 
                 className={`group flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors ${
                   isActive 
-                    ? 'text-[#F06A1A] bg-orange-50 font-semibold' 
-                    : 'text-slate-700 hover:text-[#F06A1A] hover:bg-slate-50'
+                    ? 'text-[#ff8f26] bg-orange-50 font-semibold' 
+                    : 'text-slate-700 hover:text-[#ff8f26] hover:bg-slate-50'
                 }`}
               >
                 <span>{link.name}</span>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#F06A1A] transition-colors" />
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#ff8f26] transition-colors" />
               </Link>
             );
           })}
@@ -166,7 +166,7 @@ export default function Navbar() {
           <Link
             href="/book-free-audit"
             onClick={closeDrawer}
-            className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-sm text-center"
+            className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-sm text-center"
           >
             <span>Book Free Audit</span>
             <ArrowUpRight className="w-4 h-4" />

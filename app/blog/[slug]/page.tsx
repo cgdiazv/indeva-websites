@@ -38,20 +38,20 @@ export default async function BlogPostPage({ params }: Props) {
     .slice(0, 3);
 
   return (
-    <div className="bg-white text-slate-900 selection:bg-[#F06A1A] selection:text-white">
+    <div className="bg-white text-slate-900 selection:bg-[#ff8f26] selection:text-white">
       {/* Top Breadcrumb & Article Header */}
       <section className="pt-12 pb-10 border-b border-slate-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-[#F06A1A] transition-colors mb-8"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-[#ff8f26] transition-colors mb-8"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to all insights</span>
           </Link>
 
           <div className="space-y-4">
-            <span className="px-3 py-1 rounded-md text-xs font-semibold bg-orange-50 text-[#F06A1A] border border-orange-200/60 inline-block">
+            <span className="px-3 py-1 rounded-md text-xs font-semibold bg-orange-50 text-[#ff8f26] border border-orange-200/60 inline-block">
               Engineering &amp; Strategy
             </span>
 
@@ -112,19 +112,19 @@ export default async function BlogPostPage({ params }: Props) {
                   In this insight
                 </span>
                 <ul className="space-y-2.5 text-xs font-medium text-slate-600">
-                  <li className="hover:text-[#F06A1A] cursor-pointer transition-colors">
+                  <li className="hover:text-[#ff8f26] cursor-pointer transition-colors">
                     01 Architectural Foundations
                   </li>
-                  <li className="hover:text-[#F06A1A] cursor-pointer transition-colors">
+                  <li className="hover:text-[#ff8f26] cursor-pointer transition-colors">
                     02 Eliminating Monolithic Friction
                   </li>
-                  <li className="hover:text-[#F06A1A] cursor-pointer transition-colors">
+                  <li className="hover:text-[#ff8f26] cursor-pointer transition-colors">
                     03 Decoupled Workflows
                   </li>
-                  <li className="hover:text-[#F06A1A] cursor-pointer transition-colors">
+                  <li className="hover:text-[#ff8f26] cursor-pointer transition-colors">
                     04 Measuring What Improves
                   </li>
-                  <li className="hover:text-[#F06A1A] cursor-pointer transition-colors">
+                  <li className="hover:text-[#ff8f26] cursor-pointer transition-colors">
                     05 Practical Execution
                   </li>
                 </ul>
@@ -141,7 +141,7 @@ export default async function BlogPostPage({ params }: Props) {
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-[#F06A1A] transition-colors"
+                    className="inline-flex items-center gap-1 hover:text-[#ff8f26] transition-colors"
                   >
                     <span>LinkedIn</span>
                     <ArrowUpRight className="w-3 h-3" />
@@ -153,13 +153,13 @@ export default async function BlogPostPage({ params }: Props) {
 
               {/* Callout box in sidebar */}
               <div className="p-5 rounded-2xl bg-orange-50/60 border border-orange-200/60 text-xs text-slate-700 space-y-2">
-                <span className="font-bold text-[#F06A1A] block">Free Growth Audit</span>
+                <span className="font-bold text-[#ff8f26] block">Free Growth Audit</span>
                 <p className="leading-relaxed">
                   Want to know where your platform stands against these standards? Book a 15-minute diagnostic.
                 </p>
                 <Link
                   href="/book-free-audit"
-                  className="inline-flex items-center gap-1 font-semibold text-[#F06A1A] hover:underline pt-1"
+                  className="inline-flex items-center gap-1 font-semibold text-[#ff8f26] hover:underline pt-1"
                 >
                   <span>Book 15-Min Audit</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -170,7 +170,7 @@ export default async function BlogPostPage({ params }: Props) {
             {/* Right Reading Body Column */}
             <article className="lg:col-span-8 order-1 lg:order-2">
               {/* Short Version Summary Box (matching Figma) */}
-              <div className="bg-slate-50 border-l-4 border-[#F06A1A] p-6 rounded-r-2xl mb-10 space-y-1.5">
+              <div className="bg-slate-50 border-l-4 border-[#ff8f26] p-6 rounded-r-2xl mb-10 space-y-1.5">
                 <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold block">
                   The short version
                 </span>
@@ -181,7 +181,7 @@ export default async function BlogPostPage({ params }: Props) {
 
               {/* Dynamic HTML Content from blogposts.ts */}
               <div
-                className="prose prose-slate max-w-none prose-headings:font-extrabold prose-headings:tracking-tight prose-headings:text-slate-900 prose-p:text-slate-600 prose-p:leading-relaxed prose-li:text-slate-600 prose-strong:text-slate-900 prose-a:text-[#F06A1A] prose-a:no-underline hover:prose-a:underline"
+                className="prose prose-slate max-w-none prose-headings:font-extrabold prose-headings:tracking-tight prose-headings:text-slate-900 prose-p:text-slate-600 prose-p:leading-relaxed prose-li:text-slate-600 prose-strong:text-slate-900 prose-a:text-[#ff8f26] prose-a:no-underline hover:prose-a:underline"
                 dangerouslySetInnerHTML={{ __html: post.content }}
               />
 
@@ -199,7 +199,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <div className="pt-2">
                   <Link
                     href="/book-free-audit"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-md transition-all active:scale-[0.98]"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98]"
                   >
                     <span>Get Your Free Growth Audit</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -237,7 +237,7 @@ export default async function BlogPostPage({ params }: Props) {
                       Engineering perspective
                     </span>
                     <Link href={`/blog/${rPost.slug}`} className="block">
-                      <h3 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#F06A1A] transition-colors line-clamp-2">
+                      <h3 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#ff8f26] transition-colors line-clamp-2">
                         {rPost.title}
                       </h3>
                     </Link>
@@ -255,7 +255,7 @@ export default async function BlogPostPage({ params }: Props) {
                     </span>
                     <Link
                       href={`/blog/${rPost.slug}`}
-                      className="inline-flex items-center gap-1 font-semibold text-[#F06A1A] hover:text-[#dc580b] transition-colors"
+                      className="inline-flex items-center gap-1 font-semibold text-[#ff8f26] hover:text-[#e57b18] transition-colors"
                     >
                       <span>Read insight</span>
                       <ArrowUpRight className="w-4 h-4" />

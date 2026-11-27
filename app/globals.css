@@ -3,8 +3,8 @@
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
-  --primary-orange: #f06a1a;
-  --primary-orange-hover: #dc580b;
+  --primary-orange: #ff8f26;
+  --primary-orange-hover: #e57b18;
   --navy-dark: #0b1220;
   --navy-surface: #111a2e;
 }
@@ -23,10 +23,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand-orange: #f06a1a;
-  --color-brand-orange-hover: #dc580b;
+  --color-brand-orange: #ff8f26;
+  --color-brand-orange-hover: #e57b18;
   --color-brand-navy: #0b1220;
   --color-brand-navy-light: #162035;
+  --color-orange-500: #ff8f26;
+  --color-orange-600: #e57b18;
 }
 
 html {

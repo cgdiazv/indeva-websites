@@ -59,7 +59,7 @@ export default function BlogArchivePage() {
   });
 
   return (
-    <div className="bg-white text-slate-900 selection:bg-[#F06A1A] selection:text-white">
+    <div className="bg-white text-slate-900 selection:bg-[#ff8f26] selection:text-white">
       {/* Header matching Figma */}
       <section className="py-20 lg:py-28 border-b border-slate-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
@@ -88,12 +88,12 @@ export default function BlogArchivePage() {
                 <div className="lg:col-span-7 p-8 sm:p-12 lg:p-16 flex flex-col justify-between">
                   <div className="space-y-6">
                     <div className="inline-block">
-                      <span className="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-orange-50 text-[#F06A1A] border border-orange-200/60">
+                      <span className="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-orange-50 text-[#ff8f26] border border-orange-200/60">
                         Featured / Engineering &amp; AI
                       </span>
                     </div>
 
-                    <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 group-hover:text-[#F06A1A] transition-colors leading-tight">
+                    <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 group-hover:text-[#ff8f26] transition-colors leading-tight">
                       {featuredPost.title}
                     </h2>
 
@@ -120,7 +120,7 @@ export default function BlogArchivePage() {
                       </div>
                     </div>
 
-                    <span className="text-[#F06A1A] font-semibold text-sm flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                    <span className="text-[#ff8f26] font-semibold text-sm flex items-center gap-1 group-hover:translate-x-1 transition-transform">
                       <span>Read the insight</span>
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
@@ -164,7 +164,7 @@ export default function BlogArchivePage() {
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${
                   activeCategory === cat
-                    ? 'bg-[#F06A1A] text-white shadow-sm'
+                    ? 'bg-[#ff8f26] text-white shadow-sm'
                     : 'bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200/80'
                 }`}
               >
@@ -196,7 +196,7 @@ export default function BlogArchivePage() {
                     </span>
 
                     <Link href={`/blog/${post.slug}`} className="block">
-                      <h3 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#F06A1A] transition-colors line-clamp-2">
+                      <h3 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-[#ff8f26] transition-colors line-clamp-2">
                         {post.title}
                       </h3>
                     </Link>
@@ -218,7 +218,7 @@ export default function BlogArchivePage() {
 
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="inline-flex items-center gap-1 font-semibold text-[#F06A1A] hover:text-[#dc580b] transition-colors"
+                    className="inline-flex items-center gap-1 font-semibold text-[#ff8f26] hover:text-[#e57b18] transition-colors"
                   >
                     <span>Read insight</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -245,7 +245,7 @@ export default function BlogArchivePage() {
 
             <Link
               href="/book-free-audit"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-sm font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-md transition-all active:scale-[0.98] flex-shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex-shrink-0"
             >
               <span>Get Your Free Growth Audit</span>
               <ArrowUpRight className="w-4 h-4" />

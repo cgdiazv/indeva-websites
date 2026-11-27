@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from '@/components/icons/ArrowIcons';
 
 export default function BookFreeAuditPage() {
@@ -82,7 +81,7 @@ export default function BookFreeAuditPage() {
   };
 
   return (
-    <div className="bg-white text-slate-900 selection:bg-[#F06A1A] selection:text-white min-h-screen">
+    <div className="bg-white text-slate-900 selection:bg-[#ff8f26] selection:text-white min-h-screen">
       {/* Header matching Figma */}
       <section className="pt-16 pb-12 lg:pt-20 lg:pb-16 border-b border-slate-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
@@ -102,21 +101,21 @@ export default function BookFreeAuditPage() {
       <section className="py-16 lg:py-24 bg-slate-50/50 border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            
+
             {/* Left Value & Expectation Column (matching Figma) */}
             <div className="lg:col-span-5 space-y-8">
               {/* Zero Pressure Shield Box */}
-              <div className="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-5 sm:p-6 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#F06A1A] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+              <div className="bg-[#0B1220] border border-slate-800/80 rounded-2xl p-5 sm:p-6 flex items-start gap-4 shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-[#ff8f26] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">
+                  <h3 className="font-bold text-white text-base">
                     15-Minute Free Growth Audit — Zero Pressure
                   </h3>
-                  <p className="text-slate-600 text-xs sm:text-sm mt-1 leading-relaxed">
+                  <p className="text-slate-300 text-xs sm:text-sm mt-1 leading-relaxed">
                     A focused technical discussion about your real bottlenecks, not a forced sales script.
                   </p>
                 </div>
@@ -129,19 +128,19 @@ export default function BookFreeAuditPage() {
                 </h4>
                 <div className="space-y-3">
                   <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs font-mono font-bold text-[#F06A1A]">01</span>
+                    <span className="text-xs font-mono font-bold text-[#ff8f26]">01</span>
                     <p className="text-sm text-slate-700">
                       A quick review of your website and customer journey
                     </p>
                   </div>
                   <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs font-mono font-bold text-[#F06A1A]">02</span>
+                    <span className="text-xs font-mono font-bold text-[#ff8f26]">02</span>
                     <p className="text-sm text-slate-700">
                       One high-impact engineering or automation opportunity
                     </p>
                   </div>
                   <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs font-mono font-bold text-[#F06A1A]">03</span>
+                    <span className="text-xs font-mono font-bold text-[#ff8f26]">03</span>
                     <p className="text-sm text-slate-700">
                       A clear, practical next step—with no obligation
                     </p>
@@ -159,7 +158,7 @@ export default function BookFreeAuditPage() {
                     href="https://indevasa.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-bold text-slate-900 hover:text-[#F06A1A] transition-colors"
+                    className="inline-flex items-center gap-1 text-sm font-bold text-slate-900 hover:text-[#ff8f26] transition-colors"
                   >
                     <span>indevasa.com</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -186,38 +185,35 @@ export default function BookFreeAuditPage() {
             {/* Right Multi-Step Qualification Form (matching Figma) */}
             <div className="lg:col-span-7">
               <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xl">
-                
+
                 {/* Step Progress Header */}
                 <div className="flex items-center justify-between border-b border-slate-100 pb-5 mb-8">
                   <div className="flex items-center gap-6 text-xs sm:text-sm font-medium">
                     <span
-                      className={`pb-2 transition-colors ${
-                        currentStep === 1
-                          ? 'text-[#F06A1A] font-bold border-b-2 border-[#F06A1A]'
-                          : currentStep > 1
+                      className={`pb-2 transition-colors ${currentStep === 1
+                        ? 'text-[#ff8f26] font-bold border-b-2 border-[#ff8f26]'
+                        : currentStep > 1
                           ? 'text-slate-900'
                           : 'text-slate-400'
-                      }`}
+                        }`}
                     >
                       1. Your details
                     </span>
                     <span
-                      className={`pb-2 transition-colors ${
-                        currentStep === 2
-                          ? 'text-[#F06A1A] font-bold border-b-2 border-[#F06A1A]'
-                          : currentStep > 2
+                      className={`pb-2 transition-colors ${currentStep === 2
+                        ? 'text-[#ff8f26] font-bold border-b-2 border-[#ff8f26]'
+                        : currentStep > 2
                           ? 'text-slate-900'
                           : 'text-slate-400'
-                      }`}
+                        }`}
                     >
                       2. Your goals
                     </span>
                     <span
-                      className={`pb-2 transition-colors ${
-                        currentStep === 3
-                          ? 'text-[#F06A1A] font-bold border-b-2 border-[#F06A1A]'
-                          : 'text-slate-400'
-                      }`}
+                      className={`pb-2 transition-colors ${currentStep === 3
+                        ? 'text-[#ff8f26] font-bold border-b-2 border-[#ff8f26]'
+                        : 'text-slate-400'
+                        }`}
                     >
                       3. Book a time
                     </span>
@@ -256,7 +252,7 @@ export default function BookFreeAuditPage() {
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                           placeholder="Your full name"
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#F06A1A] focus:ring-1 focus:ring-[#F06A1A] text-sm text-slate-900 placeholder-slate-400"
+                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26] text-sm text-slate-900 placeholder-slate-400"
                         />
                       </div>
 
@@ -270,7 +266,7 @@ export default function BookFreeAuditPage() {
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                           placeholder="you@company.com"
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#F06A1A] focus:ring-1 focus:ring-[#F06A1A] text-sm text-slate-900 placeholder-slate-400"
+                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26] text-sm text-slate-900 placeholder-slate-400"
                         />
                         <span className="text-[11px] text-slate-400 mt-1 block">
                           Only used for your audit and its follow-up.
@@ -286,7 +282,7 @@ export default function BookFreeAuditPage() {
                           value={formData.website}
                           onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                           placeholder="https://yourwebsite.com"
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#F06A1A] focus:ring-1 focus:ring-[#F06A1A] text-sm text-slate-900 placeholder-slate-400"
+                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26] text-sm text-slate-900 placeholder-slate-400"
                         />
                         <span className="text-[11px] text-slate-400 mt-1 block">
                           No website yet? You can leave this blank.
@@ -302,7 +298,7 @@ export default function BookFreeAuditPage() {
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           placeholder="(555) 000-0000"
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#F06A1A] focus:ring-1 focus:ring-[#F06A1A] text-sm text-slate-900 placeholder-slate-400"
+                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26] text-sm text-slate-900 placeholder-slate-400"
                         />
                       </div>
                     </div>
@@ -310,7 +306,7 @@ export default function BookFreeAuditPage() {
                     <div className="pt-4">
                       <button
                         type="submit"
-                        className="w-full py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                        className="w-full py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
                       >
                         <span>Continue to your goals</span>
                         <ArrowUpRight className="w-4 h-4" />
@@ -347,18 +343,16 @@ export default function BookFreeAuditPage() {
                           <div
                             key={item}
                             onClick={() => toggleChallenge(item)}
-                            className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-center gap-3 text-xs sm:text-sm ${
-                              isSelected
-                                ? 'border-[#F06A1A] bg-orange-50/60 font-semibold text-slate-900'
-                                : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
-                            }`}
+                            className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-center gap-3 text-xs sm:text-sm ${isSelected
+                              ? 'border-[#ff8f26] bg-orange-50/60 font-semibold text-slate-900'
+                              : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
+                              }`}
                           >
                             <div
-                              className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 border ${
-                                isSelected
-                                  ? 'bg-[#F06A1A] border-[#F06A1A] text-white'
-                                  : 'border-slate-300 bg-white'
-                              }`}
+                              className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 border ${isSelected
+                                ? 'bg-[#ff8f26] border-[#ff8f26] text-white'
+                                : 'border-slate-300 bg-white'
+                                }`}
                             >
                               {isSelected && <span className="text-xs">✓</span>}
                             </div>
@@ -377,7 +371,7 @@ export default function BookFreeAuditPage() {
                         value={formData.goal}
                         onChange={(e) => setFormData({ ...formData, goal: e.target.value })}
                         placeholder="e.g. 2x customer acquisition, eliminate manual admin work..."
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#F06A1A] text-sm text-slate-900 placeholder-slate-400"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f26] text-sm text-slate-900 placeholder-slate-400"
                       />
                     </div>
 
@@ -392,7 +386,7 @@ export default function BookFreeAuditPage() {
                       </button>
                       <button
                         type="submit"
-                        className="flex-1 py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                        className="flex-1 py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
                       >
                         <span>Continue to time &amp; notes</span>
                         <ArrowUpRight className="w-4 h-4" />
@@ -421,7 +415,7 @@ export default function BookFreeAuditPage() {
                         {formData.website && (
                           <div className="font-mono text-slate-500">{formData.website}</div>
                         )}
-                        <div className="text-[11px] text-[#F06A1A] font-semibold pt-1">
+                        <div className="text-[11px] text-[#ff8f26] font-semibold pt-1">
                           {formData.challenge.length} challenges identified
                         </div>
                       </div>
@@ -435,7 +429,7 @@ export default function BookFreeAuditPage() {
                           value={formData.message}
                           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                           placeholder="e.g. mornings EST preferred, currently on WordPress needing migration advice..."
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#F06A1A] text-sm text-slate-900 placeholder-slate-400"
+                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f26] text-sm text-slate-900 placeholder-slate-400"
                         />
                       </div>
                     </div>
@@ -453,7 +447,7 @@ export default function BookFreeAuditPage() {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="flex-1 py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#F06A1A] hover:bg-[#dc580b] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-75"
+                        className="flex-1 py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-75"
                       >
                         {isSubmitting ? (
                           <span>Dispatching Audit Request...</span>
