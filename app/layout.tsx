@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Montserrat } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
@@ -10,6 +10,12 @@ import SecureChatInitializer from '@/components/SecureChatInitializer'
 // This pulls in Montserrat and optimizes it
 const montserrat = Montserrat({ subsets: ['latin'] })
 const GA_ID = 'G-LNFEHR878Q'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+}
 
 export const metadata: Metadata = {
   title: 'Indeva Websites | Web Design & Hosting',

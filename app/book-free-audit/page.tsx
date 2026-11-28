@@ -1,12 +1,68 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight } from '@/components/icons/ArrowIcons';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from '@/components/icons/ArrowIcons';
+
+function CalendarIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+  );
+}
+
+function ClockIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
+
+function ChevronLeft({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="15 18 9 12 15 6" />
+    </svg>
+  );
+}
+
+function ChevronRight({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
+}
+
+const TIME_SLOTS = ['10:00 AM', '12:00 PM', '2:00 PM', '4:00 PM', '7:00 PM', '9:00 PM'];
+const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+function getInitialBookingDate(): Date {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
 
 export default function BookFreeAuditPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
+
+  // Date and Time selection state
+  const [selectedDate, setSelectedDate] = useState<Date>(getInitialBookingDate);
+  const [viewDate, setViewDate] = useState<Date>(() => {
+    const init = getInitialBookingDate();
+    return new Date(init.getFullYear(), init.getMonth(), 1);
+  });
+  const [selectedTime, setSelectedTime] = useState<string>('10:00 AM');
 
   // Form State
   const [formData, setFormData] = useState({
@@ -50,6 +106,13 @@ export default function BookFreeAuditPage() {
     setSubmissionError('');
 
     try {
+      const formattedDate = selectedDate.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -61,6 +124,8 @@ export default function BookFreeAuditPage() {
           goal: formData.goal || 'Platform modernization & growth',
           message: formData.message || '15-min growth audit requested.',
           challenge: formData.challenge,
+          date: formattedDate,
+          time: selectedTime,
         }),
       });
 
@@ -78,6 +143,29 @@ export default function BookFreeAuditPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const activeYear = viewDate.getFullYear();
+  const activeMonth = viewDate.getMonth();
+  const monthLabel = viewDate.toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
+  const daysInMonth = new Date(activeYear, activeMonth + 1, 0).getDate();
+  const startDayOfWeek = new Date(activeYear, activeMonth, 1).getDay();
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const isCurrentMonth =
+    activeYear === today.getFullYear() && activeMonth === today.getMonth();
+
+  const handlePrevMonth = () => {
+    if (isCurrentMonth) return;
+    setViewDate(new Date(activeYear, activeMonth - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setViewDate(new Date(activeYear, activeMonth + 1, 1));
   };
 
   return (
@@ -187,7 +275,7 @@ export default function BookFreeAuditPage() {
               <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xl">
 
                 {/* Step Progress Header */}
-                <div className="flex items-center justify-between border-b border-slate-100 pb-5 mb-8">
+                <div className="border-b border-slate-100 pb-5 mb-8">
                   <div className="flex items-center gap-6 text-xs sm:text-sm font-medium">
                     <span
                       className={`pb-2 transition-colors ${currentStep === 1
@@ -218,9 +306,6 @@ export default function BookFreeAuditPage() {
                       3. Book a time
                     </span>
                   </div>
-                  <span className="text-xs font-mono text-slate-400">
-                    Step {currentStep} of 3
-                  </span>
                 </div>
 
                 {submissionError && (
@@ -306,10 +391,10 @@ export default function BookFreeAuditPage() {
                     <div className="pt-4">
                       <button
                         type="submit"
-                        className="w-full py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                        className="w-full py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <span>Continue to your goals</span>
-                        <ArrowUpRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4" />
                       </button>
                       <p className="text-[11px] text-slate-400 text-center mt-3">
                         By continuing, you agree to our Privacy policy. No newsletter signup or unsolicited marketing.
@@ -379,17 +464,17 @@ export default function BookFreeAuditPage() {
                       <button
                         type="button"
                         onClick={() => setCurrentStep(1)}
-                        className="inline-flex items-center gap-1.5 py-3.5 px-5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+                        aria-label="Go back to previous step"
+                        className="w-14 h-14 rounded-xl flex items-center justify-center text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition-all active:scale-95 flex-shrink-0 cursor-pointer"
                       >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Back</span>
+                        <ArrowLeft className="w-5 h-5" />
                       </button>
                       <button
                         type="submit"
-                        className="flex-1 py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                        className="flex-1 py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <span>Continue to time &amp; notes</span>
-                        <ArrowUpRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
                   </form>
@@ -397,39 +482,179 @@ export default function BookFreeAuditPage() {
 
                 {/* STEP 3: Confirm & Message */}
                 {currentStep === 3 && (
-                  <form onSubmit={handleFinalSubmit} className="space-y-6">
+                  <form onSubmit={handleFinalSubmit} className="space-y-5">
                     <div>
                       <h3 className="text-2xl font-extrabold tracking-tight text-slate-900">
-                        Final details &amp; preferences.
+                        Pick a date, time &amp; preferences.
                       </h3>
                       <p className="text-slate-500 text-xs sm:text-sm mt-1">
-                        Any specific notes or questions you want addressed during your 15-minute audit?
+                        Select your preferred 15-minute audit window (Monday – Friday) on the calendar below.
                       </p>
                     </div>
 
                     <div className="space-y-4">
-                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-                        <div className="font-semibold text-slate-900">
-                          {formData.name} ({formData.email})
+                      {/* Summary recap chip */}
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-semibold text-slate-900">{formData.name}</span>
+                          <span className="text-slate-400">·</span>
+                          <span className="text-slate-600">{formData.email}</span>
+                          {formData.website && (
+                            <>
+                              <span className="text-slate-400">·</span>
+                              <span className="font-mono text-slate-500">{formData.website}</span>
+                            </>
+                          )}
                         </div>
-                        {formData.website && (
-                          <div className="font-mono text-slate-500">{formData.website}</div>
-                        )}
-                        <div className="text-[11px] text-[#ff8f26] font-semibold pt-1">
+                        <span className="text-[11px] text-[#ff8f26] font-semibold bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200/60">
                           {formData.challenge.length} challenges identified
+                        </span>
+                      </div>
+
+                      {/* Calendar & Time Selection Box */}
+                      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                          
+                          {/* Calendar Month & Grid (Left) */}
+                          <div className="sm:col-span-7 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <CalendarIcon className="w-4 h-4 text-[#ff8f26]" />
+                                <span className="text-xs sm:text-sm font-bold text-slate-900">
+                                  {monthLabel}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={handlePrevMonth}
+                                  disabled={isCurrentMonth}
+                                  aria-label="Previous month"
+                                  className={`p-1.5 rounded-lg border transition-colors ${
+                                    isCurrentMonth
+                                      ? 'border-slate-100 text-slate-300 cursor-not-allowed opacity-40'
+                                      : 'border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer'
+                                  }`}
+                                >
+                                  <ChevronLeft className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleNextMonth}
+                                  aria-label="Next month"
+                                  className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition-colors"
+                                >
+                                  <ChevronRight className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Calendar Days Table */}
+                            <div className="grid grid-cols-7 gap-1 text-center">
+                              {WEEKDAYS.map((day) => (
+                                <div key={day} className="text-[11px] font-semibold text-slate-400 py-0.5">
+                                  {day}
+                                </div>
+                              ))}
+                              {Array.from({ length: startDayOfWeek }).map((_, idx) => (
+                                <div key={`empty-${idx}`} className="h-8" />
+                              ))}
+                              {Array.from({ length: daysInMonth }).map((_, idx) => {
+                                const day = idx + 1;
+                                const dateObj = new Date(activeYear, activeMonth, day);
+                                dateObj.setHours(0, 0, 0, 0);
+                                const isPast = dateObj < today;
+                                const dayOfWeek = dateObj.getDay();
+                                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                                const isDisabled = isPast || isWeekend;
+                                const isSelected =
+                                  selectedDate.getFullYear() === activeYear &&
+                                  selectedDate.getMonth() === activeMonth &&
+                                  selectedDate.getDate() === day;
+                                const isToday = dateObj.getTime() === today.getTime();
+
+                                return (
+                                  <button
+                                    key={`day-${day}`}
+                                    type="button"
+                                    disabled={isDisabled}
+                                    onClick={() => setSelectedDate(dateObj)}
+                                    className={`h-8 w-full rounded-lg text-xs font-semibold flex items-center justify-center transition-all ${
+                                      isSelected
+                                        ? 'bg-[#ff8f26] text-white shadow-xs'
+                                        : isDisabled
+                                        ? 'text-slate-300 cursor-not-allowed opacity-40'
+                                        : 'text-slate-700 hover:bg-orange-50 hover:text-[#ff8f26] cursor-pointer'
+                                    } ${isToday && !isSelected && !isWeekend ? 'border border-[#ff8f26]/60 text-[#ff8f26]' : ''}`}
+                                  >
+                                    {day}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Time Slots (Right) */}
+                          <div className="sm:col-span-5 sm:border-l sm:border-slate-100 sm:pl-4 space-y-3">
+                            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                              <ClockIcon className="w-4 h-4 text-[#ff8f26]" />
+                              <span>Select Time Slot</span>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2">
+                              {TIME_SLOTS.map((time) => {
+                                const isSelected = selectedTime === time;
+                                return (
+                                  <button
+                                    key={time}
+                                    type="button"
+                                    onClick={() => setSelectedTime(time)}
+                                    className={`py-2 px-2 rounded-lg text-xs font-semibold border transition-all text-center cursor-pointer ${
+                                      isSelected
+                                        ? 'bg-[#ff8f26] border-[#ff8f26] text-white shadow-xs'
+                                        : 'bg-white border-slate-200 text-slate-700 hover:border-[#ff8f26] hover:text-[#ff8f26]'
+                                    }`}
+                                  >
+                                    {time}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <span className="text-[11px] text-slate-400 block">
+                              Times shown in Central Time (US &amp; Canada).
+                            </span>
+                          </div>
+
+                        </div>
+
+                        {/* Selected Meeting Bar */}
+                        <div className="pt-2.5 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-700">
+                          <span className="w-2 h-2 bg-[#ff8f26] flex-shrink-0"></span>
+                          <span>
+                            Selected slot:{' '}
+                            <strong className="text-slate-900">
+                              {selectedDate.toLocaleDateString('en-US', {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric',
+                              })}
+                            </strong>{' '}
+                            at <strong className="text-slate-900">{selectedTime}</strong>
+                          </span>
                         </div>
                       </div>
 
+                      {/* Shorter Notes box directly below calendar */}
                       <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Notes / Preferred consultation window (optional)
+                          Notes or specific questions (optional)
                         </label>
                         <textarea
-                          rows={4}
+                          rows={2}
                           value={formData.message}
                           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                          placeholder="e.g. mornings EST preferred, currently on WordPress needing migration advice..."
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f26] text-sm text-slate-900 placeholder-slate-400"
+                          placeholder="e.g. Current stack, specific bottlenecks, or goals for our 15-min audit..."
+                          className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#ff8f26] text-sm text-slate-900 placeholder-slate-400 resize-none"
                         />
                       </div>
                     </div>
@@ -439,23 +664,20 @@ export default function BookFreeAuditPage() {
                         type="button"
                         onClick={() => setCurrentStep(2)}
                         disabled={isSubmitting}
-                        className="inline-flex items-center gap-1.5 py-3.5 px-5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+                        aria-label="Go back to previous step"
+                        className="w-14 h-14 rounded-xl flex items-center justify-center text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition-all active:scale-95 flex-shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Back</span>
+                        <ArrowLeft className="w-5 h-5" />
                       </button>
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="flex-1 py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-75"
+                        className="flex-1 py-4 px-6 rounded-xl text-base font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-75 cursor-pointer disabled:cursor-not-allowed"
                       >
                         {isSubmitting ? (
                           <span>Dispatching Audit Request...</span>
                         ) : (
-                          <>
-                            <span>Confirm &amp; Request 15-Min Audit</span>
-                            <ArrowUpRight className="w-4 h-4" />
-                          </>
+                          <span>Confirm &amp; Request 15-Min Audit</span>
                         )}
                       </button>
                     </div>
