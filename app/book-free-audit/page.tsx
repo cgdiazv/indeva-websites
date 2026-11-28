@@ -185,96 +185,31 @@ export default function BookFreeAuditPage() {
         </div>
       </section>
 
-      {/* Main Grid: Left Value Summary + Right Qualification Multi-Step Form */}
+      {/* Main Section: Centered Stack (Shield Box on top -> Form in center -> What We Cover & Facts below) */}
       <section className="py-16 lg:py-24 bg-slate-50/50 border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-            {/* Left Value & Expectation Column (matching Figma) */}
-            <div className="lg:col-span-5 space-y-8">
-              {/* Zero Pressure Shield Box */}
-              <div className="bg-[#0B1220] border border-slate-800/80 rounded-2xl p-5 sm:p-6 flex items-start gap-4 shadow-md">
-                <div className="w-10 h-10 rounded-xl bg-[#ff8f26] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-bold text-white text-base">
-                    15-Minute Free Growth Audit — Zero Pressure
-                  </h3>
-                  <p className="text-slate-300 text-xs sm:text-sm mt-1 leading-relaxed">
-                    A focused technical discussion about your real bottlenecks, not a forced sales script.
-                  </p>
-                </div>
-              </div>
-
-              {/* What We Cover */}
-              <div className="space-y-4">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
-                  What we&apos;ll cover
-                </h4>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs font-mono font-bold text-[#ff8f26]">01</span>
-                    <p className="text-sm text-slate-700">
-                      A quick review of your website and customer journey
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs font-mono font-bold text-[#ff8f26]">02</span>
-                    <p className="text-sm text-slate-700">
-                      One high-impact engineering or automation opportunity
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs font-mono font-bold text-[#ff8f26]">03</span>
-                    <p className="text-sm text-slate-700">
-                      A clear, practical next step—with no obligation
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Fast response & digital office facts */}
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200/60">
-                <div>
-                  <span className="text-[11px] font-mono text-slate-400 uppercase block mb-1">
-                    Our digital office
-                  </span>
-                  <a
-                    href="https://indevasa.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-bold text-slate-900 hover:text-[#ff8f26] transition-colors"
-                  >
-                    <span>indevasa.com</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Consultations by video call. Office details shared when needed.
-                  </p>
-                </div>
-
-                <div>
-                  <span className="text-[11px] font-mono text-slate-400 uppercase block mb-1">
-                    You won&apos;t be left waiting
-                  </span>
-                  <span className="text-sm font-bold text-slate-900 block">
-                    Within 1 business day
-                  </span>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Our response-time promise for audit enquiries.
-                  </p>
-                </div>
-              </div>
+          {/* 1. Black Box (Zero Pressure Shield) on top of the form in the center */}
+          <div className="bg-[#0B1220] border border-slate-800/80 rounded-2xl p-5 sm:p-6 flex items-start gap-4 shadow-md">
+            <div className="w-10 h-10 rounded-xl bg-[#ff8f26] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
             </div>
+            <div>
+              <h3 className="font-bold text-white text-base">
+                15-Minute Free Growth Audit — Zero Pressure
+              </h3>
+              <p className="text-slate-300 text-xs sm:text-sm mt-1 leading-relaxed">
+                A focused technical discussion about your real bottlenecks, not a forced sales script.
+              </p>
+            </div>
+          </div>
 
-            {/* Right Multi-Step Qualification Form (matching Figma) */}
-            <div className="lg:col-span-7">
-              <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xl">
+          {/* 2. Multi-Step Qualification Form in the center */}
+          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xl">
 
-                {/* Step Progress Header */}
+            {/* Step Progress Header */}
                 <div className="border-b border-slate-100 pb-5 mb-8">
                   <div className="flex items-center gap-6 text-xs sm:text-sm font-medium">
                     <span
@@ -685,9 +620,70 @@ export default function BookFreeAuditPage() {
                 )}
 
               </div>
+
+          {/* 3. What was under the black box, now below the form in the middle */}
+          <div className="space-y-6 pt-4">
+            {/* What We Cover */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold text-center">
+                What we&apos;ll cover
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs">
+                  <span className="text-xs font-mono font-bold text-[#ff8f26]">01</span>
+                  <p className="text-sm text-slate-700">
+                    A quick review of your website and customer journey
+                  </p>
+                </div>
+                <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs">
+                  <span className="text-xs font-mono font-bold text-[#ff8f26]">02</span>
+                  <p className="text-sm text-slate-700">
+                    One high-impact engineering or automation opportunity
+                  </p>
+                </div>
+                <div className="flex items-start gap-3 bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs">
+                  <span className="text-xs font-mono font-bold text-[#ff8f26]">03</span>
+                  <p className="text-sm text-slate-700">
+                    A clear, practical next step—with no obligation
+                  </p>
+                </div>
+              </div>
             </div>
 
+            {/* Fast response & digital office facts */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-slate-200/60">
+              <div>
+                <span className="text-[11px] font-mono text-slate-400 uppercase block mb-1">
+                  Our digital office
+                </span>
+                <a
+                  href="https://indevasa.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-slate-900 hover:text-[#ff8f26] transition-colors"
+                >
+                  <span>indevasa.com</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+                <p className="text-xs text-slate-500 mt-1">
+                  Consultations by video call. Office details shared when needed.
+                </p>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-mono text-slate-400 uppercase block mb-1">
+                  You won&apos;t be left waiting
+                </span>
+                <span className="text-sm font-bold text-slate-900 block">
+                  Within 1 business day
+                </span>
+                <p className="text-xs text-slate-500 mt-1">
+                  Our response-time promise for audit enquiries.
+                </p>
+              </div>
+            </div>
           </div>
+
         </div>
       </section>
 
