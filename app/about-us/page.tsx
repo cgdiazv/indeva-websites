@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from '@/components/icons/ArrowIcons';
 
@@ -60,48 +61,98 @@ export default function AboutUsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* 01 */}
-            <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">01</span>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Built For Longevity</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                A durable foundation, not another rebuild. Decoupled systems evolve with your business, without locking you into a platform or disposable themes.
-              </p>
+            <div className="relative overflow-hidden group p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
+              <Image
+                src="/principles/longevity.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover object-right-bottom opacity-35 group-hover:opacity-50 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/65 to-white/20 pointer-events-none" />
+              <div className="relative z-10">
+                <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">01</span>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Built For Longevity</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  A durable foundation, not another rebuild. Decoupled systems evolve with your business, without locking you into a platform or disposable themes.
+                </p>
+              </div>
             </div>
 
             {/* 02 */}
-            <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">02</span>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Lean Thinking & Kaizen</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Remove waste. Make room for progress. We simplify workflows and continuously improve what matters, eliminating operational bottlenecks.
-              </p>
+            <div className="relative overflow-hidden group p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
+              <Image
+                src="/principles/kaizen.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover object-right-bottom opacity-35 group-hover:opacity-50 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/65 to-white/20 pointer-events-none" />
+              <div className="relative z-10">
+                <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">02</span>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Lean Thinking & Kaizen</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  Remove waste. Make room for progress. We simplify workflows and continuously improve what matters, eliminating operational bottlenecks.
+                </p>
+              </div>
             </div>
 
             {/* 03 */}
-            <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">03</span>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Avant-Garde Innovation</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Forward-looking interfaces, built for everyone. Accessible, WCAG-compliant experiences make modern web innovation truly valuable.
-              </p>
+            <div className="relative overflow-hidden group p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
+              <Image
+                src="/principles/innovation.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover object-right-bottom opacity-35 group-hover:opacity-50 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/65 to-white/20 pointer-events-none" />
+              <div className="relative z-10">
+                <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">03</span>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Avant-Garde Innovation</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  Forward-looking interfaces, built for everyone. Accessible, WCAG-compliant experiences make modern web innovation truly valuable.
+                </p>
+              </div>
             </div>
 
             {/* 04 */}
-            <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">04</span>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Strategic Partnership</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                An engineering ally, not a passive handoff. We connect your commercial ambitions to thoughtful, high-conversion technical decisions.
-              </p>
+            <div className="relative overflow-hidden group p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
+              <Image
+                src="/principles/partnership.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover object-right-bottom opacity-35 group-hover:opacity-50 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/65 to-white/20 pointer-events-none" />
+              <div className="relative z-10">
+                <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">04</span>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Strategic Partnership</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  An engineering ally, not a passive handoff. We connect your commercial ambitions to thoughtful, high-conversion technical decisions.
+                </p>
+              </div>
             </div>
 
             {/* 05 */}
-            <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-              <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">05</span>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Data-Driven Integrity</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                No vanity metrics. Clear baselines, honest reporting and measurable conversion signals guide every architectural iteration.
-              </p>
+            <div className="relative overflow-hidden group p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
+              <Image
+                src="/principles/integrity.jpg"
+                alt=""
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover object-right-bottom opacity-35 group-hover:opacity-50 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/65 to-white/20 pointer-events-none" />
+              <div className="relative z-10">
+                <span className="text-4xl font-extrabold text-[#ff8f26] block mb-6">05</span>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Data-Driven Integrity</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  No vanity metrics. Clear baselines, honest reporting and measurable conversion signals guide every architectural iteration.
+                </p>
+              </div>
             </div>
 
             {/* Dark callout card */}
