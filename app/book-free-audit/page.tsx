@@ -355,6 +355,7 @@ export default function BookFreeAuditPage() {
                         'Low conversion rates / traffic not generating leads',
                         'Slow page speeds & poor Core Web Vitals',
                         'Outdated legacy monolithic architecture (WordPress / Wix / Shopify limitations)',
+                        'Unreliable web hosting, domain registration, or DNS / SSL headaches',
                         'Manual processes needing Stripe / CRM / invoice automation',
                         'Building a brand-new custom platform from scratch',
                       ].map((item) => {

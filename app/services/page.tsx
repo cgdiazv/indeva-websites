@@ -3,7 +3,7 @@ import { ArrowUpRight } from '@/components/icons/ArrowIcons';
 
 export const metadata = {
   title: 'Services | Indeva Websites',
-  description: 'Better systems. Fewer limits. Custom Web Engineering, Headless CMS, Business Automations, Cloud Infrastructure, and Technical SEO.',
+  description: 'Better systems. Fewer limits. Custom Web Design & Engineering, Managed Cloud Hosting, Domain Registration, Business Automations, and Technical SEO.',
 };
 
 export default function ServicesPage() {
@@ -61,7 +61,7 @@ export default function ServicesPage() {
                     <code>
                       <span className="text-purple-400">const</span> content = <span className="text-purple-400">await</span> cms.<span className="text-blue-400">fetch</span>()<br /><br />
                       <span className="text-purple-400">return</span> &lt;<span className="text-amber-400">Experience</span> data=&#123;content&#125; /&gt;<br />
-                      <span className="text-slate-500">// Decoupled. Deployable. Yours.</span>
+                      <span className="text-slate-500">{'// Decoupled. Deployable. Yours.'}</span>
                     </code>
                   </pre>
                 </div>
@@ -138,12 +138,12 @@ export default function ServicesPage() {
               </div>
             </div>
 
-            {/* Bento Card 03: High-Speed Cloud Infrastructure & Managed Hosting */}
+            {/* Bento Card 03: Managed Cloud Hosting & Domain Management */}
             <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                    03 / Engineering capability
+                    03 / Infrastructure &amp; domains
                   </span>
                   <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#ff8f26] flex items-center justify-center">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -153,38 +153,39 @@ export default function ServicesPage() {
                 </div>
 
                 <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-                  High-Speed Cloud Infrastructure &amp; Managed Hosting
+                  Managed Cloud Hosting &amp; Domain Registration
                 </h3>
 
                 <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                  A serverless backbone designed for demand. Edge delivery, continuous deployment and proactive monitoring keep your platform ready for the next opportunity.
+                  One dependable roof for your entire online presence. We handle domain registration, DNS configuration, automatic SSL, daily backups, and high-speed edge hosting—so your site stays fast, secure, and stress-free.
                 </p>
 
-                {/* Cloud metrics monitor box */}
+                {/* Cloud & Domain monitor box */}
                 <div className="rounded-2xl bg-slate-50 p-6 border border-slate-200/80 space-y-3 font-mono text-xs">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                    <span className="text-slate-500">Deployment pipeline</span>
-                    <span className="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-800 font-semibold">Healthy</span>
+                    <span className="text-slate-500">Domain &amp; DNS routing</span>
+                    <span className="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-800 font-semibold">Managed</span>
                   </div>
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                    <span className="text-slate-500">Edge network</span>
-                    <span className="text-slate-800 font-semibold">Distributed</span>
+                    <span className="text-slate-500">SSL security &amp; HTTPS</span>
+                    <span className="text-slate-800 font-semibold">Auto-renewed</span>
                   </div>
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                    <span className="text-slate-500">Functions</span>
-                    <span className="text-slate-800 font-semibold">On demand</span>
+                    <span className="text-slate-500">Daily backups &amp; uptime</span>
+                    <span className="text-slate-800 font-semibold">Monitored 24/7</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Deployments</span>
-                    <span className="text-slate-800 font-semibold">Version controlled</span>
+                    <span className="text-slate-500">Cloud edge hosting</span>
+                    <span className="text-slate-800 font-semibold">Global CDN</span>
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2 pt-8">
-                <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Serverless</span>
-                <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Edge delivery</span>
                 <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Managed hosting</span>
+                <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Domain registration</span>
+                <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">DNS &amp; SSL</span>
+                <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Daily backups</span>
               </div>
             </div>
 
@@ -244,8 +245,106 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Comparison Matrix: Monolithic vs Indeva Modern Architecture */}
+      {/* Dedicated Hosting & Domain Management Section */}
       <section className="py-20 lg:py-28 bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+            <div className="max-w-3xl">
+              <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                Managed Hosting &amp; Domains / Everything under one roof
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 mt-2">
+                Your domain, DNS, and cloud hosting—handled end to end.
+              </h2>
+            </div>
+            <p className="text-slate-600 text-sm sm:text-base max-w-md leading-relaxed">
+              No juggling separate registrars, broken email records, or expired SSL certificates. You own your assets while we keep everything fast, secure, and renewed on time.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="p-7 rounded-3xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+              <span className="text-xs font-mono font-bold text-[#ff8f26] uppercase tracking-wider">
+                01 / Domains
+              </span>
+              <h3 className="text-lg font-bold text-slate-900">
+                Domain Registration &amp; Transfers
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Secure new .com, .org, .net, or regional domains—or migrate existing domains from legacy registrars with zero site or email interruption.
+              </p>
+            </div>
+
+            <div className="p-7 rounded-3xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+              <span className="text-xs font-mono font-bold text-[#ff8f26] uppercase tracking-wider">
+                02 / DNS &amp; Email
+              </span>
+              <h3 className="text-lg font-bold text-slate-900">
+                DNS &amp; Business Email Routing
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Precision management of A, CNAME, MX, SPF, DKIM, and DMARC records so your website resolves instantly and your business emails land in the inbox.
+              </p>
+            </div>
+
+            <div className="p-7 rounded-3xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+              <span className="text-xs font-mono font-bold text-[#ff8f26] uppercase tracking-wider">
+                03 / Hosting
+              </span>
+              <h3 className="text-lg font-bold text-slate-900">
+                High-Speed Managed Cloud Hosting
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Modern edge and cloud hosting built to outperform crowded shared servers—delivering sub-second response times and elastic scaling during traffic spikes.
+              </p>
+            </div>
+
+            <div className="p-7 rounded-3xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+              <span className="text-xs font-mono font-bold text-[#ff8f26] uppercase tracking-wider">
+                04 / Security
+              </span>
+              <h3 className="text-lg font-bold text-slate-900">
+                Automated SSL &amp; Hardening
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Always-on HTTPS encryption, automatic SSL certificate renewals, DDoS mitigation, and isolated environments that remove common plugin vulnerabilities.
+              </p>
+            </div>
+
+            <div className="p-7 rounded-3xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+              <span className="text-xs font-mono font-bold text-[#ff8f26] uppercase tracking-wider">
+                05 / Continuity
+              </span>
+              <h3 className="text-lg font-bold text-slate-900">
+                Daily Backups &amp; Uptime Monitoring
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Automated daily backups, version-controlled deployment history, and proactive 24/7 uptime monitoring so issues are caught before customers notice.
+              </p>
+            </div>
+
+            <div className="p-7 rounded-3xl bg-[#0C1322] text-white border border-slate-800 space-y-3 flex flex-col justify-between">
+              <div className="space-y-3">
+                <span className="text-xs font-mono font-bold text-[#ff8f26] uppercase tracking-wider">
+                  06 / Peace of mind
+                </span>
+                <h3 className="text-lg font-bold text-white">
+                  Simple Annual Renewals &amp; Direct Support
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Transparent annual hosting plans with proactive renewal reminders, 1-click checkout, and direct support from the engineers who built your site.
+                </p>
+              </div>
+              <p className="text-[11px] font-mono text-slate-400 pt-2">
+                100% client ownership of domains, code &amp; content.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Comparison Matrix: Monolithic vs Indeva Modern Architecture */}
+      <section className="py-20 lg:py-28 bg-slate-50/60 border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-16">
             <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
@@ -301,7 +400,7 @@ export default function ServicesPage() {
       </section>
 
       {/* Delivery Process Roadmap */}
-      <section className="py-20 lg:py-28 bg-slate-50/60 border-b border-slate-100">
+      <section className="py-20 lg:py-28 bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-16">
             <span className="text-xs font-mono uppercase tracking-wider text-slate-400">

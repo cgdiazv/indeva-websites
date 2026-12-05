@@ -197,7 +197,7 @@ export default function Footer() {
           </div>
 
           <div className="flex items-center gap-4 text-xs text-slate-500 font-mono">
-            <span>Serverless Edge</span>
+            <span>Managed Hosting &amp; Domains</span>
             <span>·</span>
             <span>Sub-second Vitals</span>
             <span>·</span>

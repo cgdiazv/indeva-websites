@@ -36,14 +36,18 @@ export default function BlogArchivePage() {
       return (
         post.title.toLowerCase().includes('architecture') ||
         post.title.toLowerCase().includes('cms') ||
-        post.title.toLowerCase().includes('web')
+        post.title.toLowerCase().includes('web') ||
+        post.title.toLowerCase().includes('hosting') ||
+        post.title.toLowerCase().includes('domain')
       );
     }
     if (activeCategory === 'Performance') {
       return (
         post.title.toLowerCase().includes('vitals') ||
         post.title.toLowerCase().includes('speed') ||
-        post.title.toLowerCase().includes('slow')
+        post.title.toLowerCase().includes('slow') ||
+        post.title.toLowerCase().includes('hosting') ||
+        post.title.toLowerCase().includes('cloud')
       );
     }
     if (activeCategory === 'Automation') {

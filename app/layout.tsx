@@ -18,8 +18,8 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Indeva Websites | Web Design & Hosting',
-  description: 'Professional web design services and robust hosting solutions.',
+  title: 'Indeva Websites | Web Design, Hosting & Domains',
+  description: 'Professional web design, high-speed managed cloud hosting, and end-to-end domain registration solutions.',
   icons: {
     icon: '/logo-indeva.png',
   },

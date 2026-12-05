@@ -22,7 +22,7 @@ export default function Home() {
               </h1>
 
               <p className="text-lg sm:text-xl text-slate-600 max-w-2xl leading-relaxed">
-                Beautiful is the starting line. We engineer high-converting websites, lean automations and headless cloud systems that keep your business moving.
+                Beautiful is the starting line. We engineer high-converting websites, lean automations, and managed cloud hosting with end-to-end domain care that keeps your business moving.
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -154,7 +154,7 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-[#ff8f26] font-bold text-base">+</span>
-              <span>Accessible experiences</span>
+              <span>Managed hosting &amp; domains</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-[#ff8f26] font-bold text-base">+</span>
@@ -382,19 +382,19 @@ export default function Home() {
                     </p>
                   </Link>
 
-                  {/* Layer 3: Cloud Foundation */}
+                  {/* Layer 3: Managed Hosting & Domains */}
                   <Link
                     href="/services"
                     className="block p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-[#ff8f26]/60 bg-white hover:bg-orange-50/20 transition-all group"
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-slate-900 text-base group-hover:text-[#ff8f26] transition-colors">
-                        Cloud foundation
+                        Managed hosting &amp; domains
                       </span>
                       <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#ff8f26] transition-colors" />
                     </div>
                     <p className="text-xs sm:text-sm text-slate-500 font-mono">
-                      Serverless functions · Edge delivery
+                      Domain registration · DNS &amp; SSL · Edge cloud hosting
                     </p>
                   </Link>
                 </div>
