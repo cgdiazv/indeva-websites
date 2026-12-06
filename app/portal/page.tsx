@@ -29,8 +29,6 @@ export default async function ClientPortalPage() {
 
   const defaultMailServer =
     process.env.MXROUTE_SERVER || process.env.NEXT_PUBLIC_MXROUTE_SERVER || '';
-  const defaultWebmailUrl =
-    process.env.NEXT_PUBLIC_MXROUTE_WEBMAIL_URL || 'https://panel.indevasa.com';
 
   return (
     <ClientPortalView
@@ -38,7 +36,6 @@ export default async function ClientPortalPage() {
       accounts={accounts}
       payments={payments}
       defaultMailServer={defaultMailServer}
-      defaultWebmailUrl={defaultWebmailUrl}
     />
   );
 }

@@ -16,7 +16,6 @@ import { ArrowUpRight, LoadingSpinner } from '@/components/icons/ArrowIcons';
 interface PortalEmailManagerProps {
   account: ClientHostingAccount;
   effectiveMailServer: string;
-  effectiveWebmailUrl: string;
   onRequestEmailHelp: () => void;
 }
 
@@ -30,7 +29,6 @@ function generateStrongPassword(): string {
 export default function PortalEmailManager({
   account,
   effectiveMailServer,
-  effectiveWebmailUrl,
   onRequestEmailHelp,
 }: PortalEmailManagerProps) {
   const [loading, setLoading] = useState(true);
@@ -281,7 +279,7 @@ export default function PortalEmailManager({
 
         <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
           <a
-            href={effectiveWebmailUrl}
+            href="https://panel.indevasa.com"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all"

@@ -21,7 +21,6 @@ interface ClientPortalViewProps {
   accounts: ClientHostingAccount[];
   payments: ClientPaymentRecord[];
   defaultMailServer: string;
-  defaultWebmailUrl: string;
 }
 
 type PortalTab = 'overview' | 'email' | 'files' | 'billing' | 'requests';
@@ -94,7 +93,6 @@ export default function ClientPortalView({
   accounts,
   payments,
   defaultMailServer,
-  defaultWebmailUrl,
 }: ClientPortalViewProps) {
   const [selectedAccountId, setSelectedAccountId] = useState<string>(accounts[0]?.id || '');
   const [activeTab, setActiveTab] = useState<PortalTab>('overview');
@@ -210,7 +208,7 @@ export default function ClientPortalView({
   };
 
   const effectiveMailServer = activeAccount?.mailServer || defaultMailServer;
-  const effectiveWebmailUrl = activeAccount?.webmailUrl || defaultWebmailUrl;
+  const effectiveWebmailUrl = 'https://panel.indevasa.com';
   const daysLeft = getDaysUntilRenewal(activeAccount?.renewalDate);
   const statusBadge = activeAccount ? getStatusBadge(activeAccount.status) : null;
   const firstName = activeAccount?.customerName?.split(' ')[0] || 'Welcome';
@@ -531,7 +529,6 @@ export default function ClientPortalView({
                 key={activeAccount.id}
                 account={activeAccount}
                 effectiveMailServer={effectiveMailServer}
-                effectiveWebmailUrl={effectiveWebmailUrl}
                 onRequestEmailHelp={() =>
                   jumpToRequest(
                     'Email Account / Password Reset',
