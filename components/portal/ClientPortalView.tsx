@@ -1,15 +1,18 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useEffect, useTransition } from 'react';
 import Link from 'next/link';
 import type { ClientHostingAccount } from '@/lib/hostingUtils';
 import type { ClientPaymentRecord } from '@/lib/clientSession';
+import type { SiteLiveTelemetry } from '@/lib/siteStatusClient';
 import { clientLogout } from '@/app/actions/clientAuth';
 import {
   createClientRenewalCheckout,
   submitClientSupportRequest,
   type PortalRequestCategory,
 } from '@/app/actions/clientPortal';
+import { getClientSiteTelemetry } from '@/app/actions/clientEmail';
+import PortalEmailManager from '@/components/portal/PortalEmailManager';
 import { ArrowUpRight, LoadingSpinner } from '@/components/icons/ArrowIcons';
 
 interface ClientPortalViewProps {
@@ -20,9 +23,9 @@ interface ClientPortalViewProps {
   defaultWebmailUrl: string;
 }
 
-type PortalTab = 'overview' | 'email' | 'billing' | 'requests';
+type PortalTab = 'overview' | 'email' | 'files' | 'billing' | 'requests';
 
-function formatDate(dateStr?: string) {
+function formatDate(dateStr?: string | null) {
   if (!dateStr) return '—';
   const normalized = dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00`;
   const parsed = new Date(normalized);
@@ -31,6 +34,19 @@ function formatDate(dateStr?: string) {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+  });
+}
+
+function formatDateTime(isoStr?: string | null) {
+  if (!isoStr) return null;
+  const parsed = new Date(isoStr);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
   });
 }
 
@@ -81,10 +97,15 @@ export default function ClientPortalView({
 }: ClientPortalViewProps) {
   const [selectedAccountId, setSelectedAccountId] = useState<string>(accounts[0]?.id || '');
   const [activeTab, setActiveTab] = useState<PortalTab>('overview');
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isLoggingOut, startLogout] = useTransition();
   const [isRenewing, setIsRenewing] = useState(false);
   const [renewError, setRenewError] = useState('');
+
+  // Live White-Labeled Cloud Telemetry
+  const [telemetryState, setTelemetryState] = useState<{
+    accountId: string;
+    data: SiteLiveTelemetry;
+  } | null>(null);
 
   // Support / Request Change Form State
   const [reqCategory, setReqCategory] = useState<PortalRequestCategory>('Website Content Update');
@@ -98,15 +119,32 @@ export default function ClientPortalView({
   const activeAccount =
     accounts.find((acc) => acc.id === selectedAccountId) || accounts[0] || null;
 
-  const handleCopy = async (key: string, value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2000);
-    } catch {
-      // Clipboard API unavailable
+  // Fetch live deployment & SSL telemetry for the active domain when configured
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeAccount || !activeAccount.hasCloudTelemetry) {
+      return;
     }
-  };
+
+    const targetId = activeAccount.id;
+    getClientSiteTelemetry(targetId).then((res) => {
+      if (!cancelled && res.success) {
+        setTelemetryState({ accountId: targetId, data: res.telemetry });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeAccount]);
+
+  const telemetry =
+    activeAccount && telemetryState?.accountId === activeAccount.id
+      ? telemetryState.data
+      : null;
+  const loadingTelemetry = Boolean(
+    activeAccount?.hasCloudTelemetry && telemetryState?.accountId !== activeAccount.id
+  );
 
   const jumpToRequest = (category: PortalRequestCategory, prefillSubject = '') => {
     setReqCategory(category);
@@ -175,6 +213,8 @@ export default function ClientPortalView({
   const daysLeft = getDaysUntilRenewal(activeAccount?.renewalDate);
   const statusBadge = activeAccount ? getStatusBadge(activeAccount.status) : null;
   const firstName = activeAccount?.customerName?.split(' ')[0] || 'Welcome';
+  const vaultItems = activeAccount?.vaultItems || [];
+  const lastPublishedDisplay = formatDateTime(telemetry?.lastPublishedAt);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-[#ff8f26] selection:text-white flex flex-col">
@@ -221,11 +261,14 @@ export default function ClientPortalView({
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         {!activeAccount ? (
           <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/80 shadow-sm text-center max-w-xl mx-auto space-y-4">
-            <h1 className="text-2xl font-extrabold text-slate-900">No Active Hosting Accounts Found</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">
+              No Active Hosting Accounts Found
+            </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
               We couldn&apos;t find an active Indeva hosting account linked to{' '}
-              <span className="font-semibold text-slate-900">{clientEmail}</span>. If your website is
-              registered under another email address, contact our team and we&apos;ll connect it right away.
+              <span className="font-semibold text-slate-900">{clientEmail}</span>. If your website
+              is registered under another email address, contact our team and we&apos;ll connect it
+              right away.
             </p>
             <div className="pt-2">
               <a
@@ -280,8 +323,12 @@ export default function ClientPortalView({
                 [
                   { id: 'overview', label: 'Website & Hosting' },
                   { id: 'email', label: 'Email & Webmail' },
+                  {
+                    id: 'files',
+                    label: vaultItems.length > 0 ? `Files & Assets (${vaultItems.length})` : 'Files & Assets',
+                  },
                   { id: 'billing', label: 'Billing & Renewals' },
-                  { id: 'requests', label: 'Request Changes & Files' },
+                  { id: 'requests', label: 'Request Changes' },
                 ] as { id: PortalTab; label: string }[]
               ).map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -336,21 +383,36 @@ export default function ClientPortalView({
                       </a>
                     </div>
 
-                    <p className="text-sm text-slate-500">
-                      Next renewal:{' '}
-                      <strong className="text-slate-800">{formatDate(activeAccount.renewalDate)}</strong>
-                      {daysLeft !== null && (
-                        <span className="ml-2 text-xs font-mono text-slate-400">
-                          (
-                          {daysLeft > 0
-                            ? `in ${daysLeft} days`
-                            : daysLeft === 0
-                              ? 'due today'
-                              : `${Math.abs(daysLeft)} days overdue`}
-                          )
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-500">
+                      <span>
+                        Next renewal:{' '}
+                        <strong className="text-slate-800">
+                          {formatDate(activeAccount.renewalDate)}
+                        </strong>
+                        {daysLeft !== null && (
+                          <span className="ml-2 text-xs font-mono text-slate-400">
+                            (
+                            {daysLeft > 0
+                              ? `in ${daysLeft} days`
+                              : daysLeft === 0
+                                ? 'due today'
+                                : `${Math.abs(daysLeft)} days overdue`}
+                            )
+                          </span>
+                        )}
+                      </span>
+
+                      {loadingTelemetry ? (
+                        <span className="text-xs font-mono text-slate-400">
+                          Checking release status...
                         </span>
-                      )}
-                    </p>
+                      ) : telemetry?.configured && lastPublishedDisplay ? (
+                        <span className="text-xs font-mono text-slate-500">
+                          Last published:{' '}
+                          <strong className="text-slate-800">{lastPublishedDisplay}</strong>
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
@@ -379,19 +441,33 @@ export default function ClientPortalView({
                     <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
                       Cloud Hosting
                     </span>
-                    <div className="text-base font-bold text-slate-900">Global Edge CDN</div>
+                    <div className="text-base font-bold text-slate-900">
+                      {telemetry?.configured
+                        ? telemetry.status === 'updating'
+                          ? 'Publishing Update'
+                          : telemetry.status === 'attention'
+                            ? 'Check Required'
+                            : 'Global Edge · Operational'
+                        : 'Global Edge CDN'}
+                    </div>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                      Hosted on global enterprise cloud infrastructure for sub-second load speed and high uptime.
+                      Hosted on global enterprise cloud infrastructure for sub-second load speed and
+                      high uptime.
                     </p>
                   </div>
 
                   <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-2">
                     <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                      SSL Security
+                      SSL &amp; Domain DNS
                     </span>
-                    <div className="text-base font-bold text-emerald-700">HTTPS Auto-Renewed</div>
+                    <div className="text-base font-bold text-emerald-700">
+                      {telemetry?.configured && !telemetry.sslActive
+                        ? 'Verification Pending'
+                        : 'HTTPS Auto-Renewed'}
+                    </div>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                      Always-on TLS/SSL encryption managed automatically with zero manual renewals.
+                      Always-on TLS/SSL encryption and DNS routing managed automatically with zero
+                      manual renewals.
                     </p>
                   </div>
 
@@ -401,7 +477,7 @@ export default function ClientPortalView({
                     </span>
                     <div className="text-base font-bold text-slate-900">Managed Cloud Mail</div>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                      Dedicated email delivery with Webmail, IMAP, and SMTP access on any device.
+                      Dedicated email delivery with Webmail, IMAP, SMTP, and 1-click Apple setup.
                     </p>
                   </div>
 
@@ -411,7 +487,8 @@ export default function ClientPortalView({
                     </span>
                     <div className="text-base font-bold text-slate-900">Version Controlled</div>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                      Every release is archived and backed up safely—eliminating fragile cPanel file breaks.
+                      Every release is archived and backed up safely—eliminating fragile cPanel file
+                      breaks.
                     </p>
                   </div>
                 </div>
@@ -428,8 +505,55 @@ export default function ClientPortalView({
                     <p className="text-sm text-slate-300 leading-relaxed">
                       Your website runs on modern cloud edge infrastructure rather than legacy shared
                       cPanel servers—making it faster, automatically backed up, and immune to common
-                      plugin/FTP hacks. You always retain 100% ownership of your domain, code, and assets,
-                      and can request a full backup export anytime.
+                      plugin/FTP hacks. You always retain 100% ownership of your domain, code, and
+                      assets, and can access shared files or request a full backup export anytime.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('files')}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] transition-all cursor-pointer"
+                    >
+                      <span>Open Files &amp; Assets</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: EMAIL & WEBMAIL (PHASE 2 LIVE MANAGER) */}
+            {activeTab === 'email' && (
+              <PortalEmailManager
+                key={activeAccount.id}
+                account={activeAccount}
+                effectiveMailServer={effectiveMailServer}
+                effectiveWebmailUrl={effectiveWebmailUrl}
+                onRequestEmailHelp={() =>
+                  jumpToRequest(
+                    'Email Account / Password Reset',
+                    `Email account / password assistance for ${activeAccount.domain}`
+                  )
+                }
+              />
+            )}
+
+            {/* TAB 3: FILES & ASSETS VAULT */}
+            {activeTab === 'files' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+                  <div className="space-y-1">
+                    <span className="text-xs font-mono uppercase tracking-wider text-[#ff8f26] font-bold">
+                      Files, Backups &amp; Brand Vault
+                    </span>
+                    <h2 className="text-2xl font-extrabold text-slate-950">
+                      Your Downloadable Assets for {activeAccount.domain}
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      Access shared website backups, brand logos, and account documents safely in one
+                      place.
                     </p>
                   </div>
 
@@ -438,211 +562,66 @@ export default function ClientPortalView({
                     onClick={() =>
                       jumpToRequest(
                         'Website Backup / Source Export',
-                        `Request website backup archive for ${activeAccount.domain}`
+                        `Request latest website backup archive for ${activeAccount.domain}`
                       )
                     }
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] transition-all flex-shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-xs transition-all flex-shrink-0 cursor-pointer"
                   >
-                    <span>Request Backup / Files Export</span>
+                    <span>Request Fresh Backup Export</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
                 </div>
-              </div>
-            )}
 
-            {/* TAB 2: EMAIL & WEBMAIL (MXROUTE) */}
-            {activeTab === 'email' && (
-              <div className="space-y-6">
-                {/* Webmail Launch Card */}
-                <div className="bg-[#0C1322] text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="space-y-2 max-w-xl">
-                    <span className="text-xs font-mono uppercase tracking-wider text-[#ff8f26]">
-                      Business Email · Managed by Indeva
-                    </span>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                      Check your email from any browser.
-                    </h2>
-                    <p className="text-sm text-slate-300 leading-relaxed">
-                      Sign in to Webmail with your full business email address (e.g.{' '}
-                      <span className="font-mono text-white">
-                        {activeAccount.emailAccounts?.[0] || `info@${activeAccount.domain}`}
-                      </span>
-                      ) and your individual mailbox password.
+                {vaultItems.length === 0 ? (
+                  <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/80 shadow-sm text-center space-y-3">
+                    <h3 className="text-lg font-bold text-slate-900">No Files Uploaded Yet</h3>
+                    <p className="text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
+                      Your website code and assets are continuously backed up in version-controlled
+                      cloud storage. Need a ZIP archive of your site, brand logos, or an invoice PDF
+                      added here? Tap the button above and we&apos;ll publish it to your vault.
                     </p>
                   </div>
-
-                  <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
-                    <a
-                      href={effectiveWebmailUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all"
-                    >
-                      <span>Open Webmail Login</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        jumpToRequest(
-                          'Email Account / Password Reset',
-                          `Email account / password assistance for ${activeAccount.domain}`
-                        )
-                      }
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors cursor-pointer"
-                    >
-                      <span>Add Mailbox / Reset Password</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Mailboxes + IMAP/SMTP Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* Active Email Accounts */}
-                  <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-4">
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900">Your Email Accounts</h3>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Individual mailboxes associated with{' '}
-                        <span className="font-mono text-slate-700">{activeAccount.domain}</span>.
-                      </p>
-                    </div>
-
-                    {activeAccount.emailAccounts && activeAccount.emailAccounts.length > 0 ? (
-                      <div className="space-y-2">
-                        {activeAccount.emailAccounts.map((mailbox) => (
-                          <div
-                            key={mailbox}
-                            className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"
-                          >
-                            <span className="font-mono text-xs sm:text-sm font-semibold text-slate-800 truncate">
-                              {mailbox}
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {vaultItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-4"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-orange-50 text-[#ff8f26] border border-orange-200/60">
+                              {item.category}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(`mb-${mailbox}`, mailbox)}
-                              className="text-[11px] font-semibold text-[#ff8f26] hover:text-[#e57b18] px-2.5 py-1 rounded-lg bg-white border border-slate-200 cursor-pointer flex-shrink-0"
-                            >
-                              {copiedKey === `mb-${mailbox}` ? 'Copied!' : 'Copy'}
-                            </button>
+                            <span className="text-[11px] font-mono text-slate-400">
+                              {formatDate(item.addedAt)}
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed space-y-2">
-                        <p>
-                          Your custom <span className="font-mono">@{activeAccount.domain}</span>{' '}
-                          mailboxes are managed securely by Indeva.
-                        </p>
-                        <p className="text-slate-500">
-                          Need a new team email address, forwarder, or password reset? Click below and
-                          we&apos;ll set it up promptly.
-                        </p>
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        jumpToRequest(
-                          'Email Account / Password Reset',
-                          `New mailbox or password reset for @${activeAccount.domain}`
-                        )
-                      }
-                      className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
-                    >
-                      + Request New Mailbox or Password Reset
-                    </button>
-                  </div>
-
-                  {/* IMAP & SMTP Connection Details */}
-                  <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-5">
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900">
-                        Connect to iPhone Mail, Outlook, or Gmail
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Use these standard IMAP &amp; SMTP settings to add your business email to any
-                        phone or desktop app.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Incoming IMAP */}
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
-                        <div className="font-bold text-slate-900 uppercase font-mono text-[11px] tracking-wider text-[#ff8f26]">
-                          Incoming Mail (IMAP)
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-slate-500">Server:</span>
-                          {effectiveMailServer ? (
-                            <button
-                              type="button"
-                              onClick={() => handleCopy('imap-host', effectiveMailServer)}
-                              className="font-mono font-semibold text-slate-900 hover:text-[#ff8f26] cursor-pointer text-right"
-                              title="Click to copy"
-                            >
-                              {copiedKey === 'imap-host' ? 'Copied!' : effectiveMailServer}
-                            </button>
-                          ) : (
-                            <span className="font-mono text-slate-700">See welcome email</span>
+                          <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                          {item.notes && (
+                            <p className="text-xs text-slate-500 leading-relaxed">{item.notes}</p>
                           )}
                         </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-500">Port:</span>
-                          <span className="font-mono font-semibold text-slate-900">993</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-500">Security:</span>
-                          <span className="font-mono font-semibold text-emerald-700">SSL / TLS</span>
+
+                        <div>
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0C1322] hover:bg-slate-800 transition-colors"
+                          >
+                            <span>Open / Download</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </a>
                         </div>
                       </div>
-
-                      {/* Outgoing SMTP */}
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
-                        <div className="font-bold text-slate-900 uppercase font-mono text-[11px] tracking-wider text-[#ff8f26]">
-                          Outgoing Mail (SMTP)
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-slate-500">Server:</span>
-                          {effectiveMailServer ? (
-                            <button
-                              type="button"
-                              onClick={() => handleCopy('smtp-host', effectiveMailServer)}
-                              className="font-mono font-semibold text-slate-900 hover:text-[#ff8f26] cursor-pointer text-right"
-                              title="Click to copy"
-                            >
-                              {copiedKey === 'smtp-host' ? 'Copied!' : effectiveMailServer}
-                            </button>
-                          ) : (
-                            <span className="font-mono text-slate-700">See welcome email</span>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-500">Port:</span>
-                          <span className="font-mono font-semibold text-slate-900">465 (or 587)</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-500">Security:</span>
-                          <span className="font-mono font-semibold text-emerald-700">
-                            SSL / TLS (or STARTTLS)
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200/70 text-xs text-slate-700 leading-relaxed">
-                      <strong>Username:</strong> Always enter your{' '}
-                      <strong>full email address</strong> (for example,{' '}
-                      <span className="font-mono">name@{activeAccount.domain}</span>) for both
-                      incoming and outgoing authentication.
-                    </div>
+                    ))}
                   </div>
-                </div>
+                )}
               </div>
             )}
 
-            {/* TAB 3: BILLING & RENEWALS */}
+            {/* TAB 4: BILLING & RENEWALS */}
             {activeTab === 'billing' && (
               <div className="space-y-6">
                 <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -662,11 +641,16 @@ export default function ClientPortalView({
                         / {activeAccount.billingCycle}
                       </span>
                       <span>
-                        Started: <strong className="text-slate-900">{formatDate(activeAccount.startDate)}</strong>
+                        Started:{' '}
+                        <strong className="text-slate-900">
+                          {formatDate(activeAccount.startDate)}
+                        </strong>
                       </span>
                       <span>
                         Next renewal:{' '}
-                        <strong className="text-[#ff8f26]">{formatDate(activeAccount.renewalDate)}</strong>
+                        <strong className="text-[#ff8f26]">
+                          {formatDate(activeAccount.renewalDate)}
+                        </strong>
                       </span>
                     </div>
                   </div>
@@ -748,7 +732,7 @@ export default function ClientPortalView({
               </div>
             )}
 
-            {/* TAB 4: REQUEST CHANGES & SUPPORT */}
+            {/* TAB 5: REQUEST CHANGES & SUPPORT */}
             {activeTab === 'requests' && (
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm max-w-2xl">
                 <div className="space-y-1 mb-6">
@@ -791,9 +775,15 @@ export default function ClientPortalView({
                       onChange={(e) => setReqCategory(e.target.value as PortalRequestCategory)}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26]"
                     >
-                      <option value="Website Content Update">Website Content Update (Text / Photos)</option>
-                      <option value="Email Account / Password Reset">Email Account / Password Reset</option>
-                      <option value="Website Backup / Source Export">Website Backup / Source Files Export</option>
+                      <option value="Website Content Update">
+                        Website Content Update (Text / Photos)
+                      </option>
+                      <option value="Email Account / Password Reset">
+                        Email Account / Password Reset
+                      </option>
+                      <option value="Website Backup / Source Export">
+                        Website Backup / Source Files Export
+                      </option>
                       <option value="DNS / Domain Change">DNS / Domain Record Change</option>
                       <option value="Billing / General Support">Billing / General Support</option>
                     </select>
@@ -811,7 +801,7 @@ export default function ClientPortalView({
                       type="text"
                       value={reqSubject}
                       onChange={(e) => setReqSubject(e.target.value)}
-                      placeholder="e.g. Create sales@ email account, update homepage phone number..."
+                      placeholder="e.g. Update homepage phone number, request logo files..."
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#ff8f26] focus:ring-1 focus:ring-[#ff8f26]"
                     />
                   </div>
@@ -858,7 +848,9 @@ export default function ClientPortalView({
       {/* Minimal Portal Footer */}
       <footer className="border-t border-slate-200/80 bg-white mt-auto">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-          <span>© {new Date().getFullYear()} Indeva Websites · Managed Cloud Hosting &amp; Email</span>
+          <span>
+            © {new Date().getFullYear()} Indeva Websites · Managed Cloud Hosting &amp; Email
+          </span>
           <span>
             Direct Support:{' '}
             <a href="mailto:web@indevasa.com" className="text-slate-600 hover:text-[#ff8f26]">

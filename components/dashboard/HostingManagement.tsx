@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useTransition } from 'react';
-import type { HostingAccount } from '@/lib/hostingUtils';
+import type { HostingAccount, ClientVaultItem, VaultItemCategory } from '@/lib/hostingUtils';
 import { 
   createHostingAccount, 
   updateHostingAccount, 
@@ -869,6 +869,31 @@ function HostingFormModal({
 }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState('');
+  const [vaultItems, setVaultItems] = useState<ClientVaultItem[]>(hosting?.vaultItems || []);
+  const [newVaultTitle, setNewVaultTitle] = useState('');
+  const [newVaultCategory, setNewVaultCategory] = useState<VaultItemCategory>('Website Backup');
+  const [newVaultUrl, setNewVaultUrl] = useState('');
+  const [newVaultNotes, setNewVaultNotes] = useState('');
+
+  const handleAddVaultItem = () => {
+    const title = newVaultTitle.trim();
+    const url = newVaultUrl.trim();
+    if (!title || !url) return;
+    setVaultItems((prev) => [
+      ...prev,
+      {
+        id: `v-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        category: newVaultCategory,
+        url,
+        addedAt: new Date().toISOString().split('T')[0],
+        notes: newVaultNotes.trim(),
+      },
+    ]);
+    setNewVaultTitle('');
+    setNewVaultUrl('');
+    setNewVaultNotes('');
+  };
 
   const defaultStartDate = hosting?.startDate || new Date().toISOString().split('T')[0];
   
@@ -1081,25 +1106,36 @@ function HostingFormModal({
                   type="text"
                   name="mailServer"
                   defaultValue={hosting?.mailServer || ''}
-                  placeholder="e.g. glacier.mxrouting.net"
+                  placeholder="e.g. eagle.mxlogin.com"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">Webmail Login URL</label>
+                <label className="block font-semibold text-gray-700 mb-1">MXRoute Sub-User (Reseller)</label>
                 <input
-                  type="url"
-                  name="webmailUrl"
-                  defaultValue={hosting?.webmailUrl || ''}
-                  placeholder="https://panel.indevasa.com"
+                  type="text"
+                  name="mailUsername"
+                  defaultValue={hosting?.mailUsername || ''}
+                  placeholder="Auto-detected or client username"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
+              <label className="block font-semibold text-gray-700 mb-1">Webmail Login URL</label>
+              <input
+                type="url"
+                name="webmailUrl"
+                defaultValue={hosting?.webmailUrl || ''}
+                placeholder="https://panel.indevasa.com"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
               <label className="block font-semibold text-gray-700 mb-1">
-                Client Email Accounts (comma or newline separated)
+                Client Email Accounts (optional fallback list, comma separated)
               </label>
               <textarea
                 name="emailAccounts"
@@ -1108,6 +1144,103 @@ function HostingFormModal({
                 placeholder="info@domain.com, sales@domain.com"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Cloud Project ID (for live status)
+                </label>
+                <input
+                  type="text"
+                  name="cloudProjectId"
+                  defaultValue={hosting?.cloudProjectId || ''}
+                  placeholder="prj_xxxxxxxxxxxx"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Max Self-Service Mailboxes
+                </label>
+                <input
+                  type="number"
+                  name="maxMailboxes"
+                  min={1}
+                  max={100}
+                  defaultValue={hosting?.maxMailboxes ?? 10}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Client Files & Assets Vault Editor */}
+            <div className="pt-2 border-t border-slate-200/80 space-y-2.5">
+              <input type="hidden" name="vaultItemsJson" value={JSON.stringify(vaultItems)} />
+              <div className="font-semibold text-gray-800 text-xs">
+                Client Files &amp; Assets Vault ({vaultItems.length})
+              </div>
+
+              {vaultItems.length > 0 && (
+                <div className="space-y-1.5">
+                  {vaultItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 px-2.5 py-2 bg-white border border-slate-200 rounded-lg"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-semibold text-gray-900">{item.title}</span>
+                        <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 font-medium">
+                          {item.category}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setVaultItems((prev) => prev.filter((v) => v.id !== item.id))}
+                        className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 flex-shrink-0"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={newVaultTitle}
+                  onChange={(e) => setNewVaultTitle(e.target.value)}
+                  placeholder="File title (e.g. Brand Logo Pack)"
+                  className="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
+                />
+                <select
+                  value={newVaultCategory}
+                  onChange={(e) => setNewVaultCategory(e.target.value as VaultItemCategory)}
+                  className="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
+                >
+                  <option value="Website Backup">Website Backup</option>
+                  <option value="Brand Assets">Brand Assets</option>
+                  <option value="Invoice / Document">Invoice / Document</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={newVaultUrl}
+                  onChange={(e) => setNewVaultUrl(e.target.value)}
+                  placeholder="https://drive.google.com/... or Storage URL"
+                  className="flex-1 px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddVaultItem}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] flex-shrink-0"
+                >
+                  + Add File
+                </button>
+              </div>
             </div>
           </div>
 

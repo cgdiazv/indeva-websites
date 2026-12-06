@@ -85,6 +85,9 @@ export async function getClientHostingAccountsByEmail(
       mailServer: data.mailServer || '',
       webmailUrl: data.webmailUrl || '',
       emailAccounts: Array.isArray(data.emailAccounts) ? data.emailAccounts : [],
+      maxMailboxes: typeof data.maxMailboxes === 'number' && data.maxMailboxes > 0 ? data.maxMailboxes : 10,
+      vaultItems: Array.isArray(data.vaultItems) ? data.vaultItems : [],
+      hasCloudTelemetry: Boolean(data.cloudProjectId),
     });
   }
 

@@ -50,6 +50,7 @@ export async function createHostingAccount(formData: FormData) {
     const notes = (formData.get('notes') as string)?.trim() || '';
     const autoRenew = formData.get('autoRenew') === 'true';
     const mailServer = (formData.get('mailServer') as string)?.trim().toLowerCase() || '';
+    const mailUsername = (formData.get('mailUsername') as string)?.trim() || '';
     const webmailUrl = (formData.get('webmailUrl') as string)?.trim() || '';
     const rawEmailAccounts = (formData.get('emailAccounts') as string) || '';
     const emailAccounts = rawEmailAccounts
@@ -57,6 +58,33 @@ export async function createHostingAccount(formData: FormData) {
       .map((entry) => entry.trim().toLowerCase())
       .filter((entry) => entry.includes('@'));
     const portalEnabled = formData.get('portalEnabled') !== 'false';
+    const cloudProjectId = (formData.get('cloudProjectId') as string)?.trim() || '';
+    const parsedMaxMailboxes = parseInt((formData.get('maxMailboxes') as string) || '', 10);
+    const maxMailboxes = Number.isFinite(parsedMaxMailboxes) && parsedMaxMailboxes > 0 ? Math.min(parsedMaxMailboxes, 100) : 10;
+    let vaultItems: HostingAccount['vaultItems'] = [];
+    const rawVaultJson = (formData.get('vaultItemsJson') as string)?.trim();
+    if (rawVaultJson) {
+      try {
+        const parsed = JSON.parse(rawVaultJson);
+        if (Array.isArray(parsed)) {
+          vaultItems = parsed
+            .filter(
+              (item): item is NonNullable<HostingAccount['vaultItems']>[number] =>
+                Boolean(item && typeof item.title === 'string' && typeof item.url === 'string' && item.title.trim() && item.url.trim())
+            )
+            .map((item) => ({
+              id: typeof item.id === 'string' && item.id ? item.id : `v-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              title: item.title.trim().slice(0, 120),
+              category: item.category || 'Other',
+              url: item.url.trim(),
+              addedAt: item.addedAt || new Date().toISOString().split('T')[0],
+              notes: typeof item.notes === 'string' ? item.notes.trim().slice(0, 240) : '',
+            }));
+        }
+      } catch {
+        vaultItems = [];
+      }
+    }
 
     if (!customerName || !domain || !renewalDate) {
       return { success: false, error: 'Customer name, domain, and renewal date are required.' };
@@ -78,9 +106,13 @@ export async function createHostingAccount(formData: FormData) {
       notes,
       autoRenew,
       mailServer,
+      mailUsername,
       webmailUrl,
       emailAccounts,
       portalEnabled,
+      cloudProjectId,
+      maxMailboxes,
+      vaultItems,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -134,6 +166,7 @@ export async function updateHostingAccount(id: string, formData: FormData) {
     const notes = (formData.get('notes') as string)?.trim() || '';
     const autoRenew = formData.get('autoRenew') === 'true';
     const mailServer = (formData.get('mailServer') as string)?.trim().toLowerCase() || '';
+    const mailUsername = (formData.get('mailUsername') as string)?.trim() || '';
     const webmailUrl = (formData.get('webmailUrl') as string)?.trim() || '';
     const rawEmailAccounts = (formData.get('emailAccounts') as string) || '';
     const emailAccounts = rawEmailAccounts
@@ -141,6 +174,33 @@ export async function updateHostingAccount(id: string, formData: FormData) {
       .map((entry) => entry.trim().toLowerCase())
       .filter((entry) => entry.includes('@'));
     const portalEnabled = formData.get('portalEnabled') !== 'false';
+    const cloudProjectId = (formData.get('cloudProjectId') as string)?.trim() || '';
+    const parsedMaxMailboxes = parseInt((formData.get('maxMailboxes') as string) || '', 10);
+    const maxMailboxes = Number.isFinite(parsedMaxMailboxes) && parsedMaxMailboxes > 0 ? Math.min(parsedMaxMailboxes, 100) : 10;
+    let vaultItems: HostingAccount['vaultItems'] | undefined = undefined;
+    const rawVaultJson = (formData.get('vaultItemsJson') as string)?.trim();
+    if (rawVaultJson) {
+      try {
+        const parsed = JSON.parse(rawVaultJson);
+        if (Array.isArray(parsed)) {
+          vaultItems = parsed
+            .filter(
+              (item): item is NonNullable<HostingAccount['vaultItems']>[number] =>
+                Boolean(item && typeof item.title === 'string' && typeof item.url === 'string' && item.title.trim() && item.url.trim())
+            )
+            .map((item) => ({
+              id: typeof item.id === 'string' && item.id ? item.id : `v-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              title: item.title.trim().slice(0, 120),
+              category: item.category || 'Other',
+              url: item.url.trim(),
+              addedAt: item.addedAt || new Date().toISOString().split('T')[0],
+              notes: typeof item.notes === 'string' ? item.notes.trim().slice(0, 240) : '',
+            }));
+        }
+      } catch {
+        vaultItems = undefined;
+      }
+    }
 
     if (!customerName || !domain || !renewalDate) {
       return { success: false, error: 'Customer name, domain, and renewal date are required.' };
@@ -162,9 +222,13 @@ export async function updateHostingAccount(id: string, formData: FormData) {
       notes,
       autoRenew,
       mailServer,
+      mailUsername,
       webmailUrl,
       emailAccounts,
       portalEnabled,
+      cloudProjectId,
+      maxMailboxes,
+      ...(vaultItems !== undefined ? { vaultItems } : {}),
       updatedAt: new Date().toISOString(),
     };
 

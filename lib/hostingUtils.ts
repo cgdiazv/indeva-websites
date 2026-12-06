@@ -1,3 +1,18 @@
+export type VaultItemCategory =
+  | 'Website Backup'
+  | 'Brand Assets'
+  | 'Invoice / Document'
+  | 'Other';
+
+export interface ClientVaultItem {
+  id: string;
+  title: string;
+  category: VaultItemCategory;
+  url: string;
+  addedAt: string;
+  notes?: string;
+}
+
 export interface HostingAccount {
   id: string;
   customerName: string;
@@ -16,15 +31,19 @@ export interface HostingAccount {
   welcomeEmailSentAt?: string;
   stripePaymentUrl?: string;
   mailServer?: string;
+  mailUsername?: string;
   webmailUrl?: string;
   emailAccounts?: string[];
   portalEnabled?: boolean;
+  cloudProjectId?: string;
+  maxMailboxes?: number;
+  vaultItems?: ClientVaultItem[];
   createdAt: string;
   updatedAt: string;
 }
 
 /**
- * Sanitized client-facing hosting view (strictly excludes internal admin notes/metadata)
+ * Sanitized client-facing hosting view (strictly excludes internal admin notes & provider IDs)
  */
 export interface ClientHostingAccount {
   id: string;
@@ -41,6 +60,9 @@ export interface ClientHostingAccount {
   mailServer?: string;
   webmailUrl?: string;
   emailAccounts?: string[];
+  maxMailboxes?: number;
+  vaultItems?: ClientVaultItem[];
+  hasCloudTelemetry?: boolean;
 }
 
 /**
