@@ -1,5 +1,13 @@
 export const projects = [
   {
+    slug: "grupo-kairos",
+    title: "Grupo Kairos",
+    thumbnail: "/portfolio/grupokairos.jpg",
+    description: "A modern logistics and 3PL transportation platform for maritime, air, and ground freight, customs brokerage, and cargo insurance.",
+    liveUrl: "https://grupokairoshn.com",
+    tags: ["Logistics", "Web Design"]
+  },
+  {
     slug: "sp10-construction",
     title: "SP10 Construction",
     thumbnail: "/portfolio/sp10construction.webp",

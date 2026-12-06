@@ -11,6 +11,7 @@ export default function PortfolioPage() {
   const categories = [
     'All work',
     'Web Development',
+    'Logistics',
     'HVAC',
     'Construction',
     'E-commerce',
