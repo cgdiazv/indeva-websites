@@ -13,6 +13,7 @@ import {
 } from '@/app/actions/clientPortal';
 import { getClientSiteTelemetry } from '@/app/actions/clientEmail';
 import PortalEmailManager from '@/components/portal/PortalEmailManager';
+import PortalFilesExplorer from '@/components/portal/PortalFilesExplorer';
 import { ArrowUpRight, LoadingSpinner } from '@/components/icons/ArrowIcons';
 
 interface ClientPortalViewProps {
@@ -540,85 +541,18 @@ export default function ClientPortalView({
               />
             )}
 
-            {/* TAB 3: FILES & ASSETS VAULT */}
+            {/* TAB 3: FILES & ASSETS VAULT + LIVE FILE EXPLORER */}
             {activeTab === 'files' && (
-              <div className="space-y-6">
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
-                  <div className="space-y-1">
-                    <span className="text-xs font-mono uppercase tracking-wider text-[#ff8f26] font-bold">
-                      Files, Backups &amp; Brand Vault
-                    </span>
-                    <h2 className="text-2xl font-extrabold text-slate-950">
-                      Your Downloadable Assets for {activeAccount.domain}
-                    </h2>
-                    <p className="text-sm text-slate-500">
-                      Access shared website backups, brand logos, and account documents safely in one
-                      place.
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      jumpToRequest(
-                        'Website Backup / Source Export',
-                        `Request latest website backup archive for ${activeAccount.domain}`
-                      )
-                    }
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-xs transition-all flex-shrink-0 cursor-pointer"
-                  >
-                    <span>Request Fresh Backup Export</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {vaultItems.length === 0 ? (
-                  <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/80 shadow-sm text-center space-y-3">
-                    <h3 className="text-lg font-bold text-slate-900">No Files Uploaded Yet</h3>
-                    <p className="text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
-                      Your website code and assets are continuously backed up in version-controlled
-                      cloud storage. Need a ZIP archive of your site, brand logos, or an invoice PDF
-                      added here? Tap the button above and we&apos;ll publish it to your vault.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {vaultItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-4"
-                      >
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-orange-50 text-[#ff8f26] border border-orange-200/60">
-                              {item.category}
-                            </span>
-                            <span className="text-[11px] font-mono text-slate-400">
-                              {formatDate(item.addedAt)}
-                            </span>
-                          </div>
-                          <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
-                          {item.notes && (
-                            <p className="text-xs text-slate-500 leading-relaxed">{item.notes}</p>
-                          )}
-                        </div>
-
-                        <div>
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#0C1322] hover:bg-slate-800 transition-colors"
-                          >
-                            <span>Open / Download</span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <PortalFilesExplorer
+                key={activeAccount.id}
+                account={activeAccount}
+                onRequestBackupHelp={() =>
+                  jumpToRequest(
+                    'Website Backup / Source Export',
+                    `Request latest website backup archive for ${activeAccount.domain}`
+                  )
+                }
+              />
             )}
 
             {/* TAB 4: BILLING & RENEWALS */}

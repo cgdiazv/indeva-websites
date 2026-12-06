@@ -1149,6 +1149,18 @@ function HostingFormModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
                 <label className="block font-semibold text-gray-700 mb-1">
+                  GitHub Repo (for live files &amp; .zip backup)
+                </label>
+                <input
+                  type="text"
+                  name="githubRepo"
+                  defaultValue={hosting?.githubRepo || ''}
+                  placeholder="owner/repo-name"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
                   Cloud Project ID (for live status)
                 </label>
                 <input
@@ -1159,19 +1171,20 @@ function HostingFormModal({
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">
-                  Max Self-Service Mailboxes
-                </label>
-                <input
-                  type="number"
-                  name="maxMailboxes"
-                  min={1}
-                  max={100}
-                  defaultValue={hosting?.maxMailboxes ?? 10}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
-                />
-              </div>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-gray-700 mb-1">
+                Max Self-Service Mailboxes
+              </label>
+              <input
+                type="number"
+                name="maxMailboxes"
+                min={1}
+                max={100}
+                defaultValue={hosting?.maxMailboxes ?? 10}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              />
             </div>
 
             {/* Client Files & Assets Vault Editor */}

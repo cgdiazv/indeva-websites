@@ -59,6 +59,7 @@ export async function createHostingAccount(formData: FormData) {
       .filter((entry) => entry.includes('@'));
     const portalEnabled = formData.get('portalEnabled') !== 'false';
     const cloudProjectId = (formData.get('cloudProjectId') as string)?.trim() || '';
+    const githubRepo = (formData.get('githubRepo') as string)?.trim() || '';
     const parsedMaxMailboxes = parseInt((formData.get('maxMailboxes') as string) || '', 10);
     const maxMailboxes = Number.isFinite(parsedMaxMailboxes) && parsedMaxMailboxes > 0 ? Math.min(parsedMaxMailboxes, 100) : 10;
     let vaultItems: HostingAccount['vaultItems'] = [];
@@ -111,6 +112,7 @@ export async function createHostingAccount(formData: FormData) {
       emailAccounts,
       portalEnabled,
       cloudProjectId,
+      githubRepo,
       maxMailboxes,
       vaultItems,
       createdAt: new Date().toISOString(),
@@ -175,6 +177,7 @@ export async function updateHostingAccount(id: string, formData: FormData) {
       .filter((entry) => entry.includes('@'));
     const portalEnabled = formData.get('portalEnabled') !== 'false';
     const cloudProjectId = (formData.get('cloudProjectId') as string)?.trim() || '';
+    const githubRepo = (formData.get('githubRepo') as string)?.trim() || '';
     const parsedMaxMailboxes = parseInt((formData.get('maxMailboxes') as string) || '', 10);
     const maxMailboxes = Number.isFinite(parsedMaxMailboxes) && parsedMaxMailboxes > 0 ? Math.min(parsedMaxMailboxes, 100) : 10;
     let vaultItems: HostingAccount['vaultItems'] | undefined = undefined;
@@ -227,6 +230,7 @@ export async function updateHostingAccount(id: string, formData: FormData) {
       emailAccounts,
       portalEnabled,
       cloudProjectId,
+      githubRepo,
       maxMailboxes,
       ...(vaultItems !== undefined ? { vaultItems } : {}),
       updatedAt: new Date().toISOString(),

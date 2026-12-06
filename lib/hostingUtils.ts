@@ -36,6 +36,7 @@ export interface HostingAccount {
   emailAccounts?: string[];
   portalEnabled?: boolean;
   cloudProjectId?: string;
+  githubRepo?: string;
   maxMailboxes?: number;
   vaultItems?: ClientVaultItem[];
   createdAt: string;
@@ -63,6 +64,7 @@ export interface ClientHostingAccount {
   maxMailboxes?: number;
   vaultItems?: ClientVaultItem[];
   hasCloudTelemetry?: boolean;
+  hasFileBrowser?: boolean;
 }
 
 /**

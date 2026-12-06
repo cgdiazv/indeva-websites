@@ -88,6 +88,7 @@ export async function getClientHostingAccountsByEmail(
       maxMailboxes: typeof data.maxMailboxes === 'number' && data.maxMailboxes > 0 ? data.maxMailboxes : 10,
       vaultItems: Array.isArray(data.vaultItems) ? data.vaultItems : [],
       hasCloudTelemetry: Boolean(data.cloudProjectId),
+      hasFileBrowser: Boolean(data.githubRepo || data.cloudProjectId),
     });
   }
 
