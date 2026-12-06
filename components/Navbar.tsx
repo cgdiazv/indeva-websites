@@ -9,8 +9,8 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
 
-  // Hide marketing navbar on admin dashboard pages
-  if (pathname?.startsWith('/dashboard')) {
+  // Hide marketing navbar on admin dashboard and client portal pages
+  if (pathname?.startsWith('/dashboard') || pathname?.startsWith('/portal')) {
     return null;
   }
 

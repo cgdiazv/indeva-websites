@@ -15,8 +15,32 @@ export interface HostingAccount {
   lastReminderSentAt?: string;
   welcomeEmailSentAt?: string;
   stripePaymentUrl?: string;
+  mailServer?: string;
+  webmailUrl?: string;
+  emailAccounts?: string[];
+  portalEnabled?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * Sanitized client-facing hosting view (strictly excludes internal admin notes/metadata)
+ */
+export interface ClientHostingAccount {
+  id: string;
+  customerName: string;
+  customerEmail: string;
+  domain: string;
+  planName: string;
+  amount: number;
+  billingCycle: 'annual' | 'monthly' | 'biannual';
+  startDate: string;
+  renewalDate: string;
+  status: 'active' | 'pending_renewal' | 'overdue' | 'suspended' | 'cancelled';
+  autoRenew?: boolean;
+  mailServer?: string;
+  webmailUrl?: string;
+  emailAccounts?: string[];
 }
 
 /**

@@ -10,8 +10,8 @@ export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
-  // Hide footer on admin dashboard pages
-  if (pathname?.startsWith('/dashboard')) {
+  // Hide footer on admin dashboard and client portal pages
+  if (pathname?.startsWith('/dashboard') || pathname?.startsWith('/portal')) {
     return null;
   }
 
@@ -149,6 +149,11 @@ export default function Footer() {
               <li>
                 <Link href="/book-free-audit" className="hover:text-[#ff8f26] transition-colors">
                   Contact
+                </Link>
+              </li>
+              <li>
+                <Link href="/portal" className="hover:text-[#ff8f26] transition-colors">
+                  Client Portal
                 </Link>
               </li>
             </ul>

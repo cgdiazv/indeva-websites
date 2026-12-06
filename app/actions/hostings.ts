@@ -49,6 +49,14 @@ export async function createHostingAccount(formData: FormData) {
     const renewalDate = (formData.get('renewalDate') as string);
     const notes = (formData.get('notes') as string)?.trim() || '';
     const autoRenew = formData.get('autoRenew') === 'true';
+    const mailServer = (formData.get('mailServer') as string)?.trim().toLowerCase() || '';
+    const webmailUrl = (formData.get('webmailUrl') as string)?.trim() || '';
+    const rawEmailAccounts = (formData.get('emailAccounts') as string) || '';
+    const emailAccounts = rawEmailAccounts
+      .split(/[\n,]+/)
+      .map((entry) => entry.trim().toLowerCase())
+      .filter((entry) => entry.includes('@'));
+    const portalEnabled = formData.get('portalEnabled') !== 'false';
 
     if (!customerName || !domain || !renewalDate) {
       return { success: false, error: 'Customer name, domain, and renewal date are required.' };
@@ -69,6 +77,10 @@ export async function createHostingAccount(formData: FormData) {
       status: initialStatus,
       notes,
       autoRenew,
+      mailServer,
+      webmailUrl,
+      emailAccounts,
+      portalEnabled,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -121,6 +133,14 @@ export async function updateHostingAccount(id: string, formData: FormData) {
     const manualStatus = formData.get('status') as HostingAccount['status'];
     const notes = (formData.get('notes') as string)?.trim() || '';
     const autoRenew = formData.get('autoRenew') === 'true';
+    const mailServer = (formData.get('mailServer') as string)?.trim().toLowerCase() || '';
+    const webmailUrl = (formData.get('webmailUrl') as string)?.trim() || '';
+    const rawEmailAccounts = (formData.get('emailAccounts') as string) || '';
+    const emailAccounts = rawEmailAccounts
+      .split(/[\n,]+/)
+      .map((entry) => entry.trim().toLowerCase())
+      .filter((entry) => entry.includes('@'));
+    const portalEnabled = formData.get('portalEnabled') !== 'false';
 
     if (!customerName || !domain || !renewalDate) {
       return { success: false, error: 'Customer name, domain, and renewal date are required.' };
@@ -141,6 +161,10 @@ export async function updateHostingAccount(id: string, formData: FormData) {
       status: calculatedStatus,
       notes,
       autoRenew,
+      mailServer,
+      webmailUrl,
+      emailAccounts,
+      portalEnabled,
       updatedAt: new Date().toISOString(),
     };
 
@@ -468,6 +492,10 @@ export async function sendWelcomeEmail(hostingId: string, customMessage?: string
       ? account.billingCycle.charAt(0).toUpperCase() + account.billingCycle.slice(1) 
       : 'Annual';
 
+    const portalBaseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://indevasa.com').replace(/\/$/, '');
+    const portalUrl = `${portalBaseUrl}/portal`;
+    const showPortalSection = account.portalEnabled !== false;
+
     const { data: emailData, error: emailError } = await resend.emails.send({
       from: 'Indeva Websites <web@indevasa.com>',
       to: account.customerEmail,
@@ -590,9 +618,30 @@ export async function sendWelcomeEmail(hostingId: string, customMessage?: string
                         </table>
                       </div>
 
+                      ${showPortalSection ? `
+                        <!-- Client Portal Access Card -->
+                        <div style="background-color: #0B1220; border: 1px solid #1e293b; border-radius: 14px; padding: 24px 26px; margin-bottom: 24px; text-align: center;">
+                          <p style="margin: 0 0 6px 0; font-size: 11px; font-weight: 700; color: #ff8f26; text-transform: uppercase; letter-spacing: 1px;">
+                            Your Client Portal Is Ready
+                          </p>
+                          <h2 style="margin: 0 0 10px 0; font-size: 18px; font-weight: 800; color: #ffffff;">
+                            Access Your Hosting, Webmail &amp; Billing Anytime
+                          </h2>
+                          <p style="margin: 0 0 18px 0; font-size: 13px; line-height: 21px; color: #cbd5e1;">
+                            Log in to your private Indeva Client Portal to open Webmail, view your email setup settings, check renewal dates, or request website updates. No password to remember—simply sign in with <strong style="color: #ffffff;">${account.customerEmail}</strong> and a 6-digit login code.
+                          </p>
+                          <a href="${portalUrl}" target="_blank" style="display: inline-block; background-color: #ff8f26; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; padding: 12px 28px; border-radius: 10px; letter-spacing: 0.2px;">
+                            Log In to Client Portal →
+                          </a>
+                          <p style="margin: 12px 0 0 0; font-size: 11px; color: #94a3b8; font-family: monospace;">
+                            ${portalUrl}
+                          </p>
+                        </div>
+                      ` : ''}
+
                       <!-- Visit Website CTA Button -->
-                      <div style="text-align: center; margin: 28px 0 20px 0;">
-                        <a href="https://${account.domain}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #ff8f26 0%, #ea580c 100%); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 13px 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); letter-spacing: 0.2px;">
+                      <div style="text-align: center; margin: 20px 0;">
+                        <a href="https://${account.domain}" target="_blank" style="display: inline-block; background-color: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 700; padding: 11px 26px; border-radius: 10px; letter-spacing: 0.2px;">
                           Visit Your Website (${account.domain}) →
                         </a>
                       </div>

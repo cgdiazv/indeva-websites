@@ -1058,6 +1058,59 @@ function HostingFormModal({
             </div>
           </div>
 
+          {/* Client Portal & MXRoute Email Config */}
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-gray-800 text-xs">
+                Client Portal &amp; MXRoute Email Settings
+              </span>
+              <select
+                name="portalEnabled"
+                defaultValue={hosting?.portalEnabled === false ? 'false' : 'true'}
+                className="px-2 py-1 border border-gray-300 rounded-md text-[11px] bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
+              >
+                <option value="true">Portal Enabled</option>
+                <option value="false">Portal Disabled</option>
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">MXRoute Mail Server</label>
+                <input
+                  type="text"
+                  name="mailServer"
+                  defaultValue={hosting?.mailServer || ''}
+                  placeholder="e.g. glacier.mxrouting.net"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Webmail Login URL</label>
+                <input
+                  type="url"
+                  name="webmailUrl"
+                  defaultValue={hosting?.webmailUrl || ''}
+                  placeholder="https://panel.indevasa.com"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-gray-700 mb-1">
+                Client Email Accounts (comma or newline separated)
+              </label>
+              <textarea
+                name="emailAccounts"
+                rows={2}
+                defaultValue={hosting?.emailAccounts?.join(', ') || ''}
+                placeholder="info@domain.com, sales@domain.com"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
           {/* Notes */}
           <div>
             <label className="block font-semibold text-gray-700 mb-1">Internal Notes / Registrar Details</label>
@@ -1254,7 +1307,7 @@ function SendReminderModal({
               <div className="p-3 bg-emerald-50/70 border border-emerald-200/70 rounded-xl flex items-start gap-2.5 text-emerald-950">
                 <span className="text-emerald-600 text-sm mt-0.5">🎉</span>
                 <p className="text-[11px] leading-relaxed">
-                  Dispatches a branded welcome confirmation showing their <strong>active service status</strong>, plan specs, SSL security details, daily backups, and support channel contact info.
+                  Dispatches a branded welcome confirmation showing their <strong>active service status</strong>, plan specs, SSL security details, daily backups, <strong>Client Portal login link</strong>, and support channel contact info.
                 </p>
               </div>
             )}
