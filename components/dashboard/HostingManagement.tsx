@@ -869,6 +869,7 @@ function HostingFormModal({
 }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState('');
+  const [modalTab, setModalTab] = useState<'customer' | 'emails' | 'files'>('customer');
   const [vaultItems, setVaultItems] = useState<ClientVaultItem[]>(hosting?.vaultItems || []);
   const [newVaultTitle, setNewVaultTitle] = useState('');
   const [newVaultCategory, setNewVaultCategory] = useState<VaultItemCategory>('Website Backup');
@@ -909,6 +910,15 @@ function HostingFormModal({
     setError('');
 
     const formData = new FormData(e.currentTarget);
+    const customerName = (formData.get('customerName') as string)?.trim();
+    const domain = (formData.get('domain') as string)?.trim();
+    const renewalDate = (formData.get('renewalDate') as string)?.trim();
+
+    if (!customerName || !domain || !renewalDate) {
+      setModalTab('customer');
+      setError('Customer name, website domain, and renewal date are required.');
+      return;
+    }
 
     startTransition(async () => {
       let res;
@@ -928,7 +938,7 @@ function HostingFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-200 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-gray-200 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-4 border-b border-gray-100">
           <div>
             <h3 className="text-lg font-bold text-gray-900">
@@ -947,251 +957,337 @@ function HostingFormModal({
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4 text-xs">
-          {/* Customer Name */}
-          <div>
-            <label className="block font-semibold text-gray-700 mb-1">Customer / Business Name *</label>
-            <input
-              type="text"
-              name="customerName"
-              required
-              defaultValue={hosting?.customerName || ''}
-              placeholder="e.g. John Doe / Apex Agency"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
-            />
-          </div>
-
-          {/* Domain */}
-          <div>
-            <label className="block font-semibold text-gray-700 mb-1">Website Domain *</label>
-            <input
-              type="text"
-              name="domain"
-              required
-              defaultValue={hosting?.domain || ''}
-              placeholder="e.g. clientwebsite.com"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none font-mono"
-            />
-          </div>
-
-          {/* Email & Phone */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Customer Email</label>
-              <input
-                type="email"
-                name="customerEmail"
-                defaultValue={hosting?.customerEmail || ''}
-                placeholder="client@example.com"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Customer Phone</label>
-              <input
-                type="tel"
-                name="customerPhone"
-                defaultValue={hosting?.customerPhone || ''}
-                placeholder="+1 (555) 000-0000"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Plan Name & Price */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Hosting Plan</label>
-              <select
-                name="planName"
-                defaultValue={hosting?.planName || 'Webhosting Annual Subscription'}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
+        {/* Horizontal Tabs: Customer / Emails / Files */}
+        <div className="flex items-center gap-2 border-b border-gray-200 mt-4">
+          {(
+            [
+              { id: 'customer', label: 'Customer' },
+              { id: 'emails', label: 'Emails' },
+              { id: 'files', label: vaultItems.length > 0 ? `Files (${vaultItems.length})` : 'Files' },
+            ] as const
+          ).map((tab) => {
+            const isActive = modalTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setModalTab(tab.id)}
+                className={`px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer -mb-px ${
+                  isActive
+                    ? 'border-[#ff8f26] text-[#ff8f26]'
+                    : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
+                }`}
               >
-                <option value="Webhosting Annual Subscription">Webhosting Annual Subscription</option>
-                <option value="Domain + Webhosting Annual Bundle">Domain + Webhosting Annual Bundle</option>
-                <option value="The Growth Partner (Hosting Included)">The Growth Partner (Hosting Included)</option>
-                <option value="Enterprise Managed Cloud Hosting">Enterprise Managed Cloud Hosting</option>
-                <option value="Custom Plan">Custom Plan</option>
-              </select>
-            </div>
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
 
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Amount ($ USD)</label>
-              <input
-                type="number"
-                name="amount"
-                step="0.01"
-                required
-                defaultValue={hosting?.amount ?? 86.00}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Billing Cycle & Status */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Billing Cycle</label>
-              <select
-                name="billingCycle"
-                defaultValue={hosting?.billingCycle || 'annual'}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
-              >
-                <option value="annual">Annual (Yearly)</option>
-                <option value="monthly">Monthly</option>
-                <option value="biannual">Biannual (Every 2 Years)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Status Override</label>
-              <select
-                name="status"
-                defaultValue={hosting?.status || 'active'}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
-              >
-                <option value="active">Active</option>
-                <option value="pending_renewal">Expiring Soon</option>
-                <option value="overdue">Overdue</option>
-                <option value="suspended">Suspended / Inactive</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Start Date & Renewal Date */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Start Date</label>
-              <input
-                type="date"
-                name="startDate"
-                defaultValue={defaultStartDate}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Renewal Date *</label>
-              <input
-                type="date"
-                name="renewalDate"
-                required
-                defaultValue={defaultRenewalDate}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white font-medium text-orange-600"
-              />
-            </div>
-          </div>
-
-          {/* Client Portal & MXRoute Email Config */}
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-gray-800 text-xs">
-                Client Portal &amp; MXRoute Email Settings
-              </span>
-              <select
-                name="portalEnabled"
-                defaultValue={hosting?.portalEnabled === false ? 'false' : 'true'}
-                className="px-2 py-1 border border-gray-300 rounded-md text-[11px] bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
-              >
-                <option value="true">Portal Enabled</option>
-                <option value="false">Portal Disabled</option>
-              </select>
-            </div>
-
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-5 text-xs">
+          {/* TAB 1: CUSTOMER */}
+          <div className={modalTab === 'customer' ? 'space-y-4' : 'hidden'}>
+            {/* Customer Name & Domain */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">MXRoute Mail Server</label>
+                <label className="block font-semibold text-gray-700 mb-1">Customer / Business Name *</label>
                 <input
                   type="text"
-                  name="mailServer"
-                  defaultValue={hosting?.mailServer || ''}
-                  placeholder="e.g. eagle.mxlogin.com"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  name="customerName"
+                  defaultValue={hosting?.customerName || ''}
+                  placeholder="e.g. John Doe / Apex Agency"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Website Domain *</label>
+                <input
+                  type="text"
+                  name="domain"
+                  defaultValue={hosting?.domain || ''}
+                  placeholder="e.g. clientwebsite.com"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none font-mono"
+                />
+              </div>
+            </div>
+
+            {/* Email & Phone */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Customer Email</label>
+                <input
+                  type="email"
+                  name="customerEmail"
+                  defaultValue={hosting?.customerEmail || ''}
+                  placeholder="client@example.com"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">MXRoute Sub-User (Reseller)</label>
+                <label className="block font-semibold text-gray-700 mb-1">Customer Phone</label>
                 <input
-                  type="text"
-                  name="mailUsername"
-                  defaultValue={hosting?.mailUsername || ''}
-                  placeholder="Auto-detected or client username"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  type="tel"
+                  name="customerPhone"
+                  defaultValue={hosting?.customerPhone || ''}
+                  placeholder="+1 (555) 000-0000"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Webmail Login URL</label>
-              <input
-                type="url"
-                name="webmailUrl"
-                defaultValue={hosting?.webmailUrl || ''}
-                placeholder="https://panel.indevasa.com"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
-              />
+            {/* Plan Name & Price */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Hosting Plan</label>
+                <select
+                  name="planName"
+                  defaultValue={hosting?.planName || 'Webhosting Annual Subscription'}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
+                >
+                  <option value="Webhosting Annual Subscription">Webhosting Annual Subscription</option>
+                  <option value="Domain + Webhosting Annual Bundle">Domain + Webhosting Annual Bundle</option>
+                  <option value="The Growth Partner (Hosting Included)">The Growth Partner (Hosting Included)</option>
+                  <option value="Enterprise Managed Cloud Hosting">Enterprise Managed Cloud Hosting</option>
+                  <option value="Custom Plan">Custom Plan</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Amount ($ USD)</label>
+                <input
+                  type="number"
+                  name="amount"
+                  step="0.01"
+                  defaultValue={hosting?.amount ?? 86.00}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+              </div>
             </div>
 
+            {/* Billing Cycle, Status & Client Portal Access */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Billing Cycle</label>
+                <select
+                  name="billingCycle"
+                  defaultValue={hosting?.billingCycle || 'annual'}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
+                >
+                  <option value="annual">Annual (Yearly)</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="biannual">Biannual (Every 2 Years)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Status Override</label>
+                <select
+                  name="status"
+                  defaultValue={hosting?.status || 'active'}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
+                >
+                  <option value="active">Active</option>
+                  <option value="pending_renewal">Expiring Soon</option>
+                  <option value="overdue">Overdue</option>
+                  <option value="suspended">Suspended / Inactive</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Client Portal Access</label>
+                <select
+                  name="portalEnabled"
+                  defaultValue={hosting?.portalEnabled === false ? 'false' : 'true'}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                >
+                  <option value="true">Portal Enabled</option>
+                  <option value="false">Portal Disabled</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Start Date & Renewal Date */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Start Date</label>
+                <input
+                  type="date"
+                  name="startDate"
+                  defaultValue={defaultStartDate}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Renewal Date *</label>
+                <input
+                  type="date"
+                  name="renewalDate"
+                  defaultValue={defaultRenewalDate}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none bg-white font-medium text-orange-600"
+                />
+              </div>
+            </div>
+
+            {/* Notes */}
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">
-                Client Email Accounts (optional fallback list, comma separated)
-              </label>
+              <label className="block font-semibold text-gray-700 mb-1">Internal Notes / Registrar Details</label>
               <textarea
-                name="emailAccounts"
+                name="notes"
                 rows={2}
-                defaultValue={hosting?.emailAccounts?.join(', ') || ''}
-                placeholder="info@domain.com, sales@domain.com"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                defaultValue={hosting?.notes || ''}
+                placeholder="e.g. Registered via Namecheap, DNS managed on Cloudflare..."
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">
-                  GitHub Repo (for live files &amp; .zip backup)
-                </label>
+            {/* Welcome Email Checkbox (Only when creating a new account) */}
+            {!hosting && (
+              <div className="p-3 bg-amber-50/70 border border-amber-200/70 rounded-xl flex items-start gap-3">
                 <input
-                  type="text"
-                  name="githubRepo"
-                  defaultValue={hosting?.githubRepo || ''}
-                  placeholder="owner/repo-name"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  type="checkbox"
+                  id="sendWelcomeEmail"
+                  name="sendWelcomeEmail"
+                  value="true"
+                  defaultChecked
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
                 />
+                <label htmlFor="sendWelcomeEmail" className="cursor-pointer select-none">
+                  <span className="block font-semibold text-gray-900 text-xs">
+                    Send Welcome Email immediately
+                  </span>
+                  <span className="block text-[11px] text-gray-500 mt-0.5 leading-relaxed">
+                    Sends an official welcome &amp; hosting confirmation email with domain, plan specs, and Client Portal link via Resend.
+                  </span>
+                </label>
               </div>
+            )}
+          </div>
+
+          {/* TAB 2: EMAILS */}
+          <div className={modalTab === 'emails' ? 'space-y-4' : 'hidden'}>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-4">
+              <div>
+                <h4 className="font-bold text-gray-900 text-xs">MXRoute &amp; Webmail Configuration</h4>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  Overrides global defaults if needed. Sub-user is auto-detected from your reseller account if left blank.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">MXRoute Mail Server</label>
+                  <input
+                    type="text"
+                    name="mailServer"
+                    defaultValue={hosting?.mailServer || ''}
+                    placeholder="e.g. eagle.mxlogin.com"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">MXRoute Sub-User (Reseller)</label>
+                  <input
+                    type="text"
+                    name="mailUsername"
+                    defaultValue={hosting?.mailUsername || ''}
+                    placeholder="Auto-detected or client username"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Webmail Login URL</label>
+                  <input
+                    type="url"
+                    name="webmailUrl"
+                    defaultValue={hosting?.webmailUrl || ''}
+                    placeholder="https://panel.indevasa.com"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    Max Self-Service Mailboxes
+                  </label>
+                  <input
+                    type="number"
+                    name="maxMailboxes"
+                    min={1}
+                    max={100}
+                    defaultValue={hosting?.maxMailboxes ?? 10}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block font-semibold text-gray-700 mb-1">
-                  Cloud Project ID (for live status)
+                  Fallback Email Accounts List (optional, comma separated)
                 </label>
-                <input
-                  type="text"
-                  name="cloudProjectId"
-                  defaultValue={hosting?.cloudProjectId || ''}
-                  placeholder="prj_xxxxxxxxxxxx"
+                <textarea
+                  name="emailAccounts"
+                  rows={2}
+                  defaultValue={hosting?.emailAccounts?.join(', ') || ''}
+                  placeholder="info@domain.com, sales@domain.com"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
             </div>
+          </div>
 
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">
-                Max Self-Service Mailboxes
-              </label>
-              <input
-                type="number"
-                name="maxMailboxes"
-                min={1}
-                max={100}
-                defaultValue={hosting?.maxMailboxes ?? 10}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
-              />
+          {/* TAB 3: FILES */}
+          <div className={modalTab === 'files' ? 'space-y-4' : 'hidden'}>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-4">
+              <div>
+                <h4 className="font-bold text-gray-900 text-xs">Live File Explorer &amp; Instant Backup</h4>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  Connect the client&apos;s repository so they can browse read-only files and download instant .zip backups in the portal.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    GitHub Repo (owner/repo)
+                  </label>
+                  <input
+                    type="text"
+                    name="githubRepo"
+                    defaultValue={hosting?.githubRepo || ''}
+                    placeholder="owner/repo-name"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    Cloud Project ID (for live status)
+                  </label>
+                  <input
+                    type="text"
+                    name="cloudProjectId"
+                    defaultValue={hosting?.cloudProjectId || ''}
+                    placeholder="prj_xxxxxxxxxxxx"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Client Files & Assets Vault Editor */}
-            <div className="pt-2 border-t border-slate-200/80 space-y-2.5">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
               <input type="hidden" name="vaultItemsJson" value={JSON.stringify(vaultItems)} />
-              <div className="font-semibold text-gray-800 text-xs">
-                Client Files &amp; Assets Vault ({vaultItems.length})
+              <div>
+                <h4 className="font-bold text-gray-900 text-xs">
+                  Shared Brand Assets &amp; Documents Vault ({vaultItems.length})
+                </h4>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  Add extra downloadable links such as logo packs, PDF invoices, or manual backup archives.
+                </p>
               </div>
 
               {vaultItems.length > 0 && (
@@ -1199,7 +1295,7 @@ function HostingFormModal({
                   {vaultItems.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2 px-2.5 py-2 bg-white border border-slate-200 rounded-lg"
+                      className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg"
                     >
                       <div className="min-w-0">
                         <span className="font-semibold text-gray-900">{item.title}</span>
@@ -1210,7 +1306,7 @@ function HostingFormModal({
                       <button
                         type="button"
                         onClick={() => setVaultItems((prev) => prev.filter((v) => v.id !== item.id))}
-                        className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 flex-shrink-0"
+                        className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 flex-shrink-0 cursor-pointer"
                       >
                         Remove
                       </button>
@@ -1225,12 +1321,12 @@ function HostingFormModal({
                   value={newVaultTitle}
                   onChange={(e) => setNewVaultTitle(e.target.value)}
                   placeholder="File title (e.g. Brand Logo Pack)"
-                  className="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
                 />
                 <select
                   value={newVaultCategory}
                   onChange={(e) => setNewVaultCategory(e.target.value as VaultItemCategory)}
-                  className="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
                 >
                   <option value="Website Backup">Website Backup</option>
                   <option value="Brand Assets">Brand Assets</option>
@@ -1244,52 +1340,18 @@ function HostingFormModal({
                   value={newVaultUrl}
                   onChange={(e) => setNewVaultUrl(e.target.value)}
                   placeholder="https://drive.google.com/... or Storage URL"
-                  className="flex-1 px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-xs font-mono bg-white focus:ring-1 focus:ring-orange-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleAddVaultItem}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] flex-shrink-0"
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] flex-shrink-0 cursor-pointer"
                 >
                   + Add File
                 </button>
               </div>
             </div>
           </div>
-
-          {/* Notes */}
-          <div>
-            <label className="block font-semibold text-gray-700 mb-1">Internal Notes / Registrar Details</label>
-            <textarea
-              name="notes"
-              rows={2}
-              defaultValue={hosting?.notes || ''}
-              placeholder="e.g. Registered via Namecheap, DNS managed on Cloudflare, cPanel user..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
-            />
-          </div>
-
-          {/* Welcome Email Checkbox (Only when creating a new account) */}
-          {!hosting && (
-            <div className="p-3 bg-amber-50/70 border border-amber-200/70 rounded-xl flex items-start gap-3">
-              <input
-                type="checkbox"
-                id="sendWelcomeEmail"
-                name="sendWelcomeEmail"
-                value="true"
-                defaultChecked
-                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
-              />
-              <label htmlFor="sendWelcomeEmail" className="cursor-pointer select-none">
-                <span className="block font-semibold text-gray-900 text-xs">
-                  Send Welcome Email immediately
-                </span>
-                <span className="block text-[11px] text-gray-500 mt-0.5 leading-relaxed">
-                  Sends an official welcome & hosting confirmation email with domain and plan specifications to the customer via Resend.
-                </span>
-              </label>
-            </div>
-          )}
 
           {/* Buttons */}
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
