@@ -629,9 +629,6 @@ export async function sendWelcomeEmail(hostingId: string, customMessage?: string
                           <a href="${portalUrl}" target="_blank" style="display: inline-block; background-color: #ff8f26; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; padding: 12px 28px; border-radius: 10px; letter-spacing: 0.2px;">
                             Log In to Client Portal →
                           </a>
-                          <p style="margin: 12px 0 0 0; font-size: 11px; color: #94a3b8; font-family: monospace;">
-                            ${portalUrl}
-                          </p>
                         </div>
                       ` : ''}
 
