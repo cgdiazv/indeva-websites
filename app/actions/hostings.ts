@@ -525,10 +525,6 @@ export async function sendWelcomeEmail(hostingId: string, customMessage?: string
                   <!-- Main Content -->
                   <tr>
                     <td style="padding: 35px 40px;">
-                      <div style="display: inline-block; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 4px 12px; margin-bottom: 18px;">
-                        <span style="font-size: 12px; font-weight: 700; color: #047857;">● Service Active & Live</span>
-                      </div>
-
                       <p style="font-size: 17px; color: #1f2937; margin: 0 0 16px 0; font-weight: 700;">
                         Hello ${account.customerName},
                       </p>
