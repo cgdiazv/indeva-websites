@@ -28,6 +28,7 @@ export default function Navbar() {
     { name: 'Portfolio', href: '/portfolio' },
     { name: 'Blog', href: '/blog' },
     { name: 'Contact', href: '/book-free-audit' },
+    { name: 'Client Admin', href: '/portal' },
   ];
 
   return (
@@ -78,7 +79,7 @@ export default function Navbar() {
           <div className="hidden md:flex items-center">
             <Link
               href="/book-free-audit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-sm hover:shadow transition-all duration-200 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-sm hover:shadow transition-all duration-200 active:scale-[0.98] whitespace-nowrap"
             >
               <span>Book Free Audit</span>
               <ArrowUpRight className="w-4 h-4" />

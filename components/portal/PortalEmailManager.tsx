@@ -277,12 +277,12 @@ export default function PortalEmailManager({
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
+        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto flex-shrink-0">
           <a
             href="https://panel.indevasa.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-md transition-all"
           >
             <span>Open Webmail Login</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -291,7 +291,7 @@ export default function PortalEmailManager({
             <button
               type="button"
               onClick={onRequestEmailHelp}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors cursor-pointer"
             >
               <span>Add Mailbox / Reset Password</span>
             </button>
@@ -421,7 +421,7 @@ export default function PortalEmailManager({
                   <button
                     type="submit"
                     disabled={creatingBox}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     {creatingBox && <LoadingSpinner className="w-3.5 h-3.5 text-white" />}
                     <span>{creatingBox ? 'Creating...' : 'Create Email Account'}</span>
@@ -655,7 +655,7 @@ export default function PortalEmailManager({
                 <button
                   type="button"
                   onClick={() => setShowCreateForwarder((prev) => !prev)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer text-center"
                 >
                   {showCreateForwarder ? 'Cancel' : '+ Add Forwarder'}
                 </button>
@@ -705,7 +705,7 @@ export default function PortalEmailManager({
                     <button
                       type="submit"
                       disabled={creatingFw}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] cursor-pointer disabled:opacity-60"
+                      className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] cursor-pointer disabled:opacity-60 text-center"
                     >
                       {creatingFw ? 'Saving...' : 'Create Forwarder'}
                     </button>

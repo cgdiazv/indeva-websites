@@ -37,19 +37,6 @@ function formatDate(dateStr?: string | null) {
   });
 }
 
-function formatDateTime(isoStr?: string | null) {
-  if (!isoStr) return null;
-  const parsed = new Date(isoStr);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
-
 function getDaysUntilRenewal(dateStr?: string): number | null {
   if (!dateStr) return null;
   const normalized = dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00`;
@@ -141,9 +128,6 @@ export default function ClientPortalView({
     activeAccount && telemetryState?.accountId === activeAccount.id
       ? telemetryState.data
       : null;
-  const loadingTelemetry = Boolean(
-    activeAccount?.hasCloudTelemetry && telemetryState?.accountId !== activeAccount.id
-  );
 
   const jumpToRequest = (category: PortalRequestCategory, prefillSubject = '') => {
     setReqCategory(category);
@@ -213,7 +197,6 @@ export default function ClientPortalView({
   const statusBadge = activeAccount ? getStatusBadge(activeAccount.status) : null;
   const firstName = activeAccount?.customerName?.split(' ')[0] || 'Welcome';
   const vaultItems = activeAccount?.vaultItems || [];
-  const lastPublishedDisplay = formatDateTime(telemetry?.lastPublishedAt);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-[#ff8f26] selection:text-white flex flex-col">
@@ -316,36 +299,49 @@ export default function ClientPortalView({
               )}
             </div>
 
-            {/* Tab Switcher */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4">
-              {(
-                [
-                  { id: 'overview', label: 'Website & Hosting' },
-                  { id: 'email', label: 'Email & Webmail' },
-                  {
-                    id: 'files',
-                    label: vaultItems.length > 0 ? `Files & Assets (${vaultItems.length})` : 'Files & Assets',
-                  },
-                  { id: 'billing', label: 'Billing & Renewals' },
-                  { id: 'requests', label: 'Request Changes' },
-                ] as { id: PortalTab; label: string }[]
-              ).map((tab) => {
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#ff8f26] text-white shadow-xs'
-                        : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-100 hover:text-slate-900'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+            {/* Horizontal Tab Bar */}
+            <div className="border-b border-slate-200">
+              <nav
+                aria-label="Client portal sections"
+                role="tablist"
+                className="flex items-center gap-4 sm:gap-7 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {(
+                  [
+                    { id: 'overview', label: 'Website & Hosting' },
+                    { id: 'email', label: 'Email & Webmail' },
+                    {
+                      id: 'files',
+                      label: vaultItems.length > 0 ? `Files & Assets (${vaultItems.length})` : 'Files & Assets',
+                    },
+                    { id: 'billing', label: 'Billing & Renewals' },
+                    { id: 'requests', label: 'Request Changes' },
+                  ] as { id: PortalTab; label: string }[]
+                ).map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`relative py-3.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        isActive
+                          ? 'text-[#ff8f26]'
+                          : 'text-slate-500 hover:text-slate-900'
+                      }`}
+                    >
+                      {tab.label}
+                      <span
+                        className={`absolute bottom-0 left-0 right-0 h-0.5 transition-colors ${
+                          isActive ? 'bg-[#ff8f26]' : 'bg-transparent'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
 
             {/* TAB 1: WEBSITE & HOSTING OVERVIEW */}
@@ -382,44 +378,31 @@ export default function ClientPortalView({
                       </a>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-500">
-                      <span>
-                        Next renewal:{' '}
-                        <strong className="text-slate-800">
-                          {formatDate(activeAccount.renewalDate)}
-                        </strong>
-                        {daysLeft !== null && (
-                          <span className="ml-2 text-xs font-mono text-slate-400">
-                            (
-                            {daysLeft > 0
-                              ? `in ${daysLeft} days`
-                              : daysLeft === 0
-                                ? 'due today'
-                                : `${Math.abs(daysLeft)} days overdue`}
-                            )
-                          </span>
-                        )}
-                      </span>
-
-                      {loadingTelemetry ? (
-                        <span className="text-xs font-mono text-slate-400">
-                          Checking release status...
+                    <p className="text-sm text-slate-500">
+                      Next renewal:{' '}
+                      <strong className="text-slate-800">
+                        {formatDate(activeAccount.renewalDate)}
+                      </strong>
+                      {daysLeft !== null && (
+                        <span className="ml-2 text-xs font-mono text-slate-400">
+                          (
+                          {daysLeft > 0
+                            ? `in ${daysLeft} days`
+                            : daysLeft === 0
+                              ? 'due today'
+                              : `${Math.abs(daysLeft)} days overdue`}
+                          )
                         </span>
-                      ) : telemetry?.configured && lastPublishedDisplay ? (
-                        <span className="text-xs font-mono text-slate-500">
-                          Last published:{' '}
-                          <strong className="text-slate-800">{lastPublishedDisplay}</strong>
-                        </span>
-                      ) : null}
-                    </div>
+                      )}
+                    </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full lg:w-auto">
                     <a
                       href={effectiveWebmailUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-xs transition-all"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-xs transition-all"
                     >
                       <span>Open Webmail</span>
                       <ArrowUpRight className="w-4 h-4" />
@@ -427,7 +410,7 @@ export default function ClientPortalView({
                     <button
                       type="button"
                       onClick={() => jumpToRequest('Website Content Update')}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
                     >
                       <span>Request Site Update</span>
                     </button>
@@ -509,11 +492,11 @@ export default function ClientPortalView({
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-3 flex-shrink-0">
+                  <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto flex-shrink-0">
                     <button
                       type="button"
                       onClick={() => setActiveTab('files')}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] transition-all cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] transition-all cursor-pointer"
                     >
                       <span>Open Files &amp; Assets</span>
                       <ArrowUpRight className="w-4 h-4" />
@@ -586,12 +569,12 @@ export default function ClientPortalView({
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-start lg:items-end gap-2 flex-shrink-0">
+                  <div className="flex flex-col items-stretch sm:items-start lg:items-end gap-2 w-full lg:w-auto flex-shrink-0">
                     <button
                       type="button"
                       disabled={isRenewing}
                       onClick={handleRenewCheckout}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-sm transition-all cursor-pointer disabled:opacity-70"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] shadow-sm transition-all cursor-pointer disabled:opacity-70"
                     >
                       {isRenewing ? (
                         <>

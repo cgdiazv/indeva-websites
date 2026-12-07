@@ -91,51 +91,13 @@ export function getGithubToken(): string | null {
 
 /**
  * Resolves the GitHub repository for a hosting account.
- * Uses `account.githubRepo` first, or auto-discovers it from Vercel project metadata
- * if `cloudProjectId` and `VERCEL_API_TOKEN` are configured.
+ * Requires `account.githubRepo` to be explicitly linked so shared multi-tenant
+ * projects with `cloudProjectId` never accidentally expose platform source code.
  */
 export async function resolveRepoForAccount(
   account: Pick<HostingAccount, 'githubRepo' | 'cloudProjectId'>
 ): Promise<(RepoIdentifier & { autoDiscovered?: string }) | null> {
-  const explicit = normalizeGithubRepo(account.githubRepo);
-  if (explicit) return explicit;
-
-  const vercelToken = (process.env.VERCEL_API_TOKEN || '').trim();
-  const projectId = (account.cloudProjectId || '').trim();
-  if (!vercelToken || !projectId) return null;
-
-  const teamId = (process.env.VERCEL_TEAM_ID || '').trim();
-  const teamQuery = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
-
-  try {
-    const res = await fetch(
-      `https://api.vercel.com/v9/projects/${encodeURIComponent(projectId)}${teamQuery}`,
-      {
-        headers: {
-          Authorization: `Bearer ${vercelToken}`,
-          Accept: 'application/json',
-        },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(5000),
-      }
-    );
-
-    if (!res.ok) return null;
-    const json = (await res.json()) as {
-      link?: { type?: string; org?: string; repo?: string };
-    };
-
-    if (json.link?.type === 'github' && json.link.org && json.link.repo) {
-      const parsed = normalizeGithubRepo(`${json.link.org}/${json.link.repo}`);
-      if (parsed) {
-        return { ...parsed, autoDiscovered: `${parsed.owner}/${parsed.repo}` };
-      }
-    }
-  } catch (err) {
-    console.error('Auto-discovering GitHub repo from project failed:', err);
-  }
-
-  return null;
+  return normalizeGithubRepo(account.githubRepo);
 }
 
 function githubHeaders(token: string, accept: string = 'application/vnd.github+json') {
