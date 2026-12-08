@@ -141,7 +141,7 @@ export default function PortfolioPage() {
                   </div>
 
                   {/* Metric & CTA link */}
-                  <div className="flex items-center justify-between pt-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-6">
                     <div>
                       <span className="text-base sm:text-lg font-bold text-slate-900 block leading-none">
                         {idx % 3 === 0 ? '+60% Conversion uplift' : idx % 3 === 1 ? 'Sub-1s Load time' : 'Automated Lead Capture'}
@@ -155,7 +155,7 @@ export default function PortfolioPage() {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-800 bg-slate-100 hover:bg-[#ff8f26] hover:text-white transition-all duration-200"
+                      className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-800 bg-slate-100 hover:bg-[#ff8f26] hover:text-white transition-all duration-200"
                     >
                       <span>View Live Site</span>
                       <ArrowUpRight className="w-4 h-4" />
