@@ -346,9 +346,12 @@ export default function ClientPortalView({
 
             {/* TAB 1: WEBSITE & HOSTING OVERVIEW */}
             {activeTab === 'overview' && (
-              <div className="space-y-6">
-                {/* Primary Domain & Status Banner */}
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <section
+                aria-label="Website and hosting overview"
+                className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden"
+              >
+                {/* Primary Domain & Quick Actions */}
+                <div className="p-6 sm:p-8 lg:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-3">
                       {statusBadge && (
@@ -358,7 +361,7 @@ export default function ClientPortalView({
                           {statusBadge.label}
                         </span>
                       )}
-                      <span className="text-xs font-mono text-slate-400">
+                      <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
                         {activeAccount.planName}
                       </span>
                     </div>
@@ -384,7 +387,11 @@ export default function ClientPortalView({
                         {formatDate(activeAccount.renewalDate)}
                       </strong>
                       {daysLeft !== null && (
-                        <span className="ml-2 text-xs font-mono text-slate-400">
+                        <span
+                          className={`ml-2 text-xs font-mono ${
+                            daysLeft < 0 ? 'text-rose-600' : 'text-slate-400'
+                          }`}
+                        >
                           (
                           {daysLeft > 0
                             ? `in ${daysLeft} days`
@@ -417,13 +424,13 @@ export default function ClientPortalView({
                   </div>
                 </div>
 
-                {/* Infrastructure Feature Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                {/* Infrastructure Spec Strip (Hairline-Divided) */}
+                <div className="border-t border-slate-200/80 bg-slate-200/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px">
+                  <div className="bg-[#FAFBFD] p-6 sm:p-7 space-y-2">
+                    <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
                       Cloud Hosting
                     </span>
-                    <div className="text-base font-bold text-slate-900">
+                    <div className="text-[15px] font-bold text-slate-900">
                       {telemetry?.configured
                         ? telemetry.status === 'updating'
                           ? 'Publishing Update'
@@ -438,14 +445,30 @@ export default function ClientPortalView({
                     </p>
                   </div>
 
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  <div className="bg-[#FAFBFD] p-6 sm:p-7 space-y-2">
+                    <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
                       SSL &amp; Domain DNS
                     </span>
-                    <div className="text-base font-bold text-emerald-700">
-                      {telemetry?.configured && !telemetry.sslActive
-                        ? 'Verification Pending'
-                        : 'HTTPS Auto-Renewed'}
+                    <div
+                      className={`inline-flex items-center gap-2 text-[15px] font-bold ${
+                        telemetry?.configured && !telemetry.sslActive
+                          ? 'text-amber-700'
+                          : 'text-emerald-700'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          telemetry?.configured && !telemetry.sslActive
+                            ? 'bg-amber-500'
+                            : 'bg-emerald-500'
+                        }`}
+                      />
+                      <span>
+                        {telemetry?.configured && !telemetry.sslActive
+                          ? 'Verification Pending'
+                          : 'HTTPS Auto-Renewed'}
+                      </span>
                     </div>
                     <p className="text-xs text-slate-500 leading-relaxed">
                       Always-on TLS/SSL encryption and DNS routing managed automatically with zero
@@ -453,21 +476,21 @@ export default function ClientPortalView({
                     </p>
                   </div>
 
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  <div className="bg-[#FAFBFD] p-6 sm:p-7 space-y-2">
+                    <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
                       Business Email
                     </span>
-                    <div className="text-base font-bold text-slate-900">Managed Cloud Mail</div>
+                    <div className="text-[15px] font-bold text-slate-900">Managed Cloud Mail</div>
                     <p className="text-xs text-slate-500 leading-relaxed">
                       Dedicated email delivery with Webmail, IMAP, SMTP, and 1-click Apple setup.
                     </p>
                   </div>
 
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  <div className="bg-[#FAFBFD] p-6 sm:p-7 space-y-2">
+                    <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
                       Files &amp; Backups
                     </span>
-                    <div className="text-base font-bold text-slate-900">Version Controlled</div>
+                    <div className="text-[15px] font-bold text-slate-900">Version Controlled</div>
                     <p className="text-xs text-slate-500 leading-relaxed">
                       Every release is archived and backed up safely—eliminating fragile cPanel file
                       breaks.
@@ -475,16 +498,16 @@ export default function ClientPortalView({
                   </div>
                 </div>
 
-                {/* Plain-English cPanel / File Ownership Assurance Card */}
-                <div className="bg-[#0C1322] text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                  <div className="max-w-2xl space-y-2">
-                    <span className="text-xs font-mono uppercase tracking-wider text-[#ff8f26]">
+                {/* Plain-English cPanel / File Ownership Note */}
+                <div className="border-t border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                  <div className="border-l-2 border-[#ff8f26] pl-4 sm:pl-5 max-w-2xl space-y-1.5">
+                    <span className="block text-[11px] font-mono uppercase tracking-wider text-[#ff8f26] font-semibold">
                       Modern Cloud Architecture · 100% Ownership
                     </span>
-                    <h3 className="text-xl sm:text-2xl font-bold text-white">
+                    <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-950">
                       Looking for cPanel or your website files?
                     </h3>
-                    <p className="text-sm text-slate-300 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       Your website runs on modern cloud edge infrastructure rather than legacy shared
                       cPanel servers—making it faster, automatically backed up, and immune to common
                       plugin/FTP hacks. You always retain 100% ownership of your domain, code, and
@@ -496,14 +519,14 @@ export default function ClientPortalView({
                     <button
                       type="button"
                       onClick={() => setActiveTab('files')}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#ff8f26] hover:bg-[#e57b18] transition-all cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#0C1322] hover:bg-slate-800 transition-colors cursor-pointer"
                     >
                       <span>Open Files &amp; Assets</span>
                       <ArrowUpRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-              </div>
+              </section>
             )}
 
             {/* TAB 2: EMAIL & WEBMAIL (PHASE 2 LIVE MANAGER) */}
