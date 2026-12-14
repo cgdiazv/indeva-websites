@@ -5,9 +5,7 @@ import { recordStripeSale } from '@/lib/stripeSale';
 import { isHostingCheckoutInvoice } from '@/lib/stripeInvoiceOrigin';
 import { Resend } from 'resend';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy_key_for_build', {
-  apiVersion: '2025-10-28' as NonNullable<ConstructorParameters<typeof Stripe>[1]>['apiVersion'],
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy_key_for_build');
 
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY;
