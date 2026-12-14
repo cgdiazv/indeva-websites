@@ -581,7 +581,7 @@ export function buildWeeklyTipEmailHtml({
                     Indeva Websites
                   </h1>
                   <p style="margin: 8px 0 0 0; font-size: 12px; color: #fff7ed;">
-                    English below &nbsp;·&nbsp; <a href="#espanol" style="color: #ffffff; font-weight: 700; text-decoration: underline;">Leer en Español ↓</a>
+                    <a href="#espanol" style="color: #ffffff; font-weight: 700; text-decoration: underline;">Leer en Español ↓</a>
                   </p>
                 </td>
               </tr>
@@ -590,7 +590,7 @@ export function buildWeeklyTipEmailHtml({
               <tr>
                 <td style="padding: 34px 36px 28px 36px;">
                   <p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 700; color: #ff8f26; text-transform: uppercase; letter-spacing: 1px;">
-                    English · ${categoryEn}
+                    ${categoryEn}
                   </p>
                   <h2 style="margin: 0 0 14px 0; font-size: 21px; line-height: 28px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">
                     ${headlineEn}
@@ -632,7 +632,7 @@ export function buildWeeklyTipEmailHtml({
               <tr>
                 <td style="padding: 28px 36px 32px 36px;">
                   <p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 700; color: #ff8f26; text-transform: uppercase; letter-spacing: 1px;">
-                    Español · ${categoryEs}
+                    ${categoryEs}
                   </p>
                   <h2 style="margin: 0 0 14px 0; font-size: 21px; line-height: 28px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">
                     ${headlineEs}
