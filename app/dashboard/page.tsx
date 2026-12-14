@@ -4,6 +4,19 @@ import type { ExpenseRecord } from '@/lib/expenseUtils';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import SalesManagement from '@/components/dashboard/SalesManagement';
 import ExpensesManagement from '@/components/dashboard/ExpensesManagement';
+import WeeklyTipsManagement from '@/components/dashboard/WeeklyTipsManagement';
+import {
+  getWeeklyTipsDispatchLogs,
+  getWeeklyTipsRecipients,
+  getWeeklyTipsState,
+} from '@/lib/weeklyTipsServer';
+import {
+  DEFAULT_WEEKLY_TIPS_EPISODES,
+  type WeeklyTipEpisode,
+  type WeeklyTipsConfig,
+  type WeeklyTipsDispatchLog,
+  type WeeklyTipsRecipient,
+} from '@/lib/weeklyTips';
 import { requireAdminSession } from '@/lib/adminSession';
 import { redirect } from 'next/navigation';
 
@@ -93,14 +106,40 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
   let allSalesData: any[] = [];
   let hostingsData: HostingAccount[] = [];
   let allExpensesData: ExpenseRecord[] = [];
+  let weeklyTipsConfig: WeeklyTipsConfig = {
+    enabled: true,
+    nextEpisodeIndex: 0,
+    updatedAt: new Date().toISOString(),
+  };
+  let weeklyTipsEpisodes: WeeklyTipEpisode[] = DEFAULT_WEEKLY_TIPS_EPISODES;
+  let weeklyTipsRecipients: WeeklyTipsRecipient[] = [];
+  let weeklyTipsLogs: WeeklyTipsDispatchLog[] = [];
 
   try {
-    // Fetch records in parallel from 'sales', 'hosting_accounts', and 'expenses' collections
-    const [salesSnapshot, hostingsSnapshot, expensesSnapshot] = await Promise.all([
+    // Fetch records in parallel from 'sales', 'hosting_accounts', 'expenses', and weekly tips collections
+    const [
+      salesSnapshot,
+      hostingsSnapshot,
+      expensesSnapshot,
+      tipsState,
+      tipsRecipients,
+      tipsLogs,
+    ] = await Promise.all([
       db.collection('sales').orderBy('date', 'desc').get(),
       db.collection('hosting_accounts').orderBy('renewalDate', 'asc').get(),
       db.collection('expenses').get(),
+      getWeeklyTipsState().catch(() => ({
+        config: weeklyTipsConfig,
+        episodes: DEFAULT_WEEKLY_TIPS_EPISODES,
+      })),
+      getWeeklyTipsRecipients().catch(() => [] as WeeklyTipsRecipient[]),
+      getWeeklyTipsDispatchLogs(20).catch(() => [] as WeeklyTipsDispatchLog[]),
     ]);
+
+    weeklyTipsConfig = tipsState.config;
+    weeklyTipsEpisodes = tipsState.episodes;
+    weeklyTipsRecipients = tipsRecipients;
+    weeklyTipsLogs = tipsLogs;
 
     allSalesData = salesSnapshot.docs.map(doc => ({
       id: doc.id,
@@ -181,6 +220,17 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
     />
   );
 
+  const emailsTabContent = (
+    <WeeklyTipsManagement
+      initialConfig={weeklyTipsConfig}
+      initialEpisodes={weeklyTipsEpisodes}
+      initialRecipients={weeklyTipsRecipients}
+      initialLogs={weeklyTipsLogs}
+    />
+  );
+
+  const subscribedTipsCount = weeklyTipsRecipients.filter((r) => !r.unsubscribed).length;
+
   return (
     <DashboardLayout
       salesContent={salesTabContent}
@@ -190,6 +240,8 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
       overdueCount={overdueCount}
       expensesContent={expensesTabContent}
       expensesCount={expensesData.length}
+      emailsContent={emailsTabContent}
+      emailsSubscribersCount={subscribedTipsCount}
     />
   );
 }

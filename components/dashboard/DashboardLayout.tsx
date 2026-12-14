@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import HostingManagement from './HostingManagement';
@@ -16,6 +16,8 @@ interface DashboardLayoutProps {
   overdueCount: number;
   expensesContent: React.ReactNode;
   expensesCount: number;
+  emailsContent?: React.ReactNode;
+  emailsSubscribersCount?: number;
 }
 
 export default function DashboardLayout({
@@ -26,24 +28,20 @@ export default function DashboardLayout({
   overdueCount,
   expensesContent,
   expensesCount,
+  emailsContent,
+  emailsSubscribersCount = 0,
 }: DashboardLayoutProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const tabParam = searchParams.get('tab');
-  const initialTab = tabParam === 'hostings' || tabParam === 'expenses' ? tabParam : 'sales';
-  const [activeTab, setActiveTab] = useState<'sales' | 'hostings' | 'expenses'>(initialTab);
+  const activeTab: 'sales' | 'hostings' | 'expenses' | 'emails' =
+    tabParam === 'hostings' || tabParam === 'expenses' || tabParam === 'emails'
+      ? tabParam
+      : 'sales';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const tabParam = searchParams.get('tab');
-    if (tabParam === 'hostings' || tabParam === 'sales' || tabParam === 'expenses') {
-      setActiveTab(tabParam);
-    }
-  }, [searchParams]);
-
-  const switchTab = (tab: 'sales' | 'hostings' | 'expenses') => {
-    setActiveTab(tab);
+  const switchTab = (tab: 'sales' | 'hostings' | 'expenses' | 'emails') => {
     setIsMobileMenuOpen(false);
     const params = new URLSearchParams(window.location.search);
     params.set('tab', tab);
@@ -210,6 +208,30 @@ export default function DashboardLayout({
                     {expensesCount}
                   </span>
                 </button>
+
+                {/* Weekly Email Series Tab */}
+                <button
+                  onClick={() => switchTab('emails')}
+                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all ${
+                    activeTab === 'emails'
+                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <svg className={`w-5 h-5 ${activeTab === 'emails' ? 'text-white' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <span>Monday Tips Series</span>
+                  </div>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                    activeTab === 'emails'
+                      ? 'bg-white/25 text-white'
+                      : 'bg-gray-100 text-gray-600'
+                  }`}>
+                    {emailsSubscribersCount}
+                  </span>
+                </button>
               </nav>
             </div>
 
@@ -287,14 +309,18 @@ export default function DashboardLayout({
                 ? 'Sales & Revenue Stream'
                 : activeTab === 'hostings'
                   ? 'Hosting Accounts & Renewals'
-                  : 'Company Expenses (Gastos)'}
+                  : activeTab === 'emails'
+                    ? 'Monday Website Tips Series'
+                    : 'Company Expenses (Gastos)'}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
               {activeTab === 'sales' 
                 ? 'Real-time sales tracking from Stripe and customer transactions' 
                 : activeTab === 'hostings'
                   ? 'Customer domain lifecycle, renewal deadlines, and recurring revenue management'
-                  : 'Track operational costs, software subscriptions, vendors and business deductions'}
+                  : activeTab === 'emails'
+                    ? 'Automated bilingual (EN + ES) Monday emails helping active hosting clients grow their websites'
+                    : 'Track operational costs, software subscriptions, vendors and business deductions'}
             </p>
           </div>
 
@@ -343,6 +369,21 @@ export default function DashboardLayout({
                 <span>Record Expense</span>
               </button>
             )}
+
+            {activeTab === 'emails' && (
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent('open-add-episode-modal'));
+                }}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs hover:from-orange-600 hover:to-amber-600 active:scale-98 transition-all cursor-pointer"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                <span>New Episode</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -353,6 +394,8 @@ export default function DashboardLayout({
           <div>
             <HostingManagement initialHostings={hostings} />
           </div>
+        ) : activeTab === 'emails' ? (
+          <div>{emailsContent}</div>
         ) : (
           <div>{expensesContent}</div>
         )}
