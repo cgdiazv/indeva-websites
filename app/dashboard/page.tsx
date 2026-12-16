@@ -47,11 +47,6 @@ function filterRecords<T extends { date?: string }>(items: T[], period: string =
         const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
         return itemDate >= startOfToday;
       }
-      case 'yesterday': {
-        const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0);
-        const endOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999);
-        return itemDate >= startOfYesterday && itemDate <= endOfYesterday;
-      }
       case '7d': {
         const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
         return itemDate >= sevenDaysAgo;
@@ -68,6 +63,10 @@ function filterRecords<T extends { date?: string }>(items: T[], period: string =
         const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
         const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
         return itemDate >= startOfLastMonth && itemDate <= endOfLastMonth;
+      }
+      case 'ytd': {
+        const startOfYear = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+        return itemDate >= startOfYear;
       }
       case 'custom': {
         let isValid = true;

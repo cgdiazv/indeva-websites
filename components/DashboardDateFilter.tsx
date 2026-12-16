@@ -3,7 +3,7 @@
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
-export type DatePeriod = 'all' | 'today' | 'yesterday' | '7d' | '30d' | 'this_month' | 'last_month' | 'custom';
+export type DatePeriod = 'all' | 'today' | '7d' | '30d' | 'this_month' | 'last_month' | 'ytd' | 'custom';
 
 interface DashboardDateFilterProps {
   className?: string;
@@ -48,11 +48,11 @@ export default function DashboardDateFilter({ className, embedded = false }: Das
   const presets: { id: DatePeriod; label: string }[] = [
     { id: 'all', label: 'All Time' },
     { id: 'today', label: 'Today' },
-    { id: 'yesterday', label: 'Yesterday' },
     { id: '7d', label: 'Last 7 Days' },
     { id: '30d', label: 'Last 30 Days' },
     { id: 'this_month', label: 'This Month' },
     { id: 'last_month', label: 'Last Month' },
+    { id: 'ytd', label: 'YTD' },
     { id: 'custom', label: 'Custom Range' },
   ];
 
