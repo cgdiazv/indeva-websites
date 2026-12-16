@@ -1,3 +1,14 @@
+import {
+  buildIndevaAccentRule,
+  buildIndevaButton,
+  buildIndevaFooter,
+  buildIndevaHeader,
+  buildIndevaNumberedRows,
+  INDEVA_EMAIL_COLORS,
+  INDEVA_EMAIL_FONT,
+  wrapIndevaBandedEmail,
+} from '@/lib/emailLayout';
+
 export interface WeeklyTipPoint {
   heading: string;
   body: string;
@@ -521,191 +532,137 @@ export function buildWeeklyTipEmailHtml({
   const safeDomain = escapeHtml(cleanDomain);
   const websiteUrl = `https://${cleanDomain}`;
   const primaryCtaUrl = episode.ctaTarget === 'website' ? websiteUrl : portalUrl;
+  const baseUrl = portalUrl.replace(/\/portal\/?$/i, '') || 'https://indevasa.com';
 
-  const renderTips = (tips: WeeklyTipPoint[]) =>
-    tips
-      .map(
-        (tip, idx) => `
+  const tipsEnRows = buildIndevaNumberedRows(
+    episode.tipsEn.map((tip, idx) => ({
+      num: String(idx + 1).padStart(2, '0'),
+      titleHtml: escapeHtml(interpolateTemplate(tip.heading, vars)),
+      bodyHtml: escapeHtml(interpolateTemplate(tip.body, vars)),
+    })),
+    { dark: true }
+  );
+
+  const tipsEsRows = buildIndevaNumberedRows(
+    episode.tipsEs.map((tip, idx) => ({
+      num: String(idx + 1).padStart(2, '0'),
+      titleHtml: escapeHtml(interpolateTemplate(tip.heading, vars)),
+      bodyHtml: escapeHtml(interpolateTemplate(tip.body, vars)),
+    })),
+    { dark: false }
+  );
+
+  const innerRows = `
+    <!-- BAND 1: Editorial White Hero (English) -->
+    <tr>
+      <td class="band-pad" style="padding:36px 44px 46px 44px;background-color:#ffffff;">
+        ${buildIndevaHeader({
+          tagline: `Monday Growth Series · Week ${episode.weekNumber}`,
+          rightLinkHtml: `<a href="#espanol" style="font-family:${INDEVA_EMAIL_FONT};font-size:12px;font-weight:600;color:${INDEVA_EMAIL_COLORS.accent};text-decoration:none;">Leer en Español &darr;</a>`,
+          withDivider: false,
+        })}
+        <p style="margin:0 0 10px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.accent};">
+          ${categoryEn}
+        </p>
+        <h1 style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:30px;font-weight:400;line-height:36px;letter-spacing:-0.8px;color:#111111;">
+          ${headlineEn}
+        </h1>
+        ${buildIndevaAccentRule(14, 18)}
+        <p style="margin:0 0 10px 0;font-family:${INDEVA_EMAIL_FONT};font-size:15px;font-weight:600;line-height:22px;color:#111111;">
+          Hi ${safeFirstName},
+        </p>
+        <p style="margin:0 0 24px 0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;font-weight:400;line-height:22px;color:#334155;max-width:540px;">
+          ${introEn}
+        </p>
+        <a href="${escapeHtml(primaryCtaUrl)}" target="_blank" style="display:inline-block;font-family:${INDEVA_EMAIL_FONT};font-size:16px;font-weight:500;line-height:24px;letter-spacing:-0.2px;color:${INDEVA_EMAIL_COLORS.accent};text-decoration:none;">
+          ${ctaLabelEn} &nbsp;&rarr;
+        </a>
+      </td>
+    </tr>
+
+    <!-- BAND 2: Midnight Numbered Tips (English) -->
+    <tr>
+      <td class="band-pad" style="padding:48px 44px 50px 44px;background-color:${INDEVA_EMAIL_COLORS.midnight};">
+        ${tipsEnRows}
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-top:34px;border-top:1px solid ${INDEVA_EMAIL_COLORS.midnightDivider};">
           <tr>
-            <td style="padding: 0 0 14px 0;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
-                <tr>
-                  <td style="padding: 14px 16px;">
-                    <table width="100%" cellpadding="0" cellspacing="0">
-                      <tr>
-                        <td width="30" valign="top" style="padding-top: 2px;">
-                          <div style="width: 22px; height: 22px; border-radius: 999px; background-color: #ff8f26; color: #ffffff; font-size: 12px; font-weight: 800; line-height: 22px; text-align: center;">
-                            ${idx + 1}
-                          </div>
-                        </td>
-                        <td valign="top" style="padding-left: 8px;">
-                          <p style="margin: 0 0 4px 0; font-size: 14px; font-weight: 700; color: #0f172a; line-height: 20px;">
-                            ${escapeHtml(interpolateTemplate(tip.heading, vars))}
-                          </p>
-                          <p style="margin: 0; font-size: 13px; color: #475569; line-height: 20px;">
-                            ${escapeHtml(interpolateTemplate(tip.body, vars))}
-                          </p>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
+            <td style="padding-top:24px;">
+              <p style="margin:0 0 6px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.accentOnMidnight};">
+                This Week&rsquo;s 5-Minute Action
+              </p>
+              <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:${INDEVA_EMAIL_COLORS.midnightText};">
+                ${actionStepEn}
+              </p>
             </td>
           </tr>
-        `
-      )
-      .join('');
+        </table>
+        <div style="text-align:center;padding-top:34px;">
+          ${buildIndevaButton(ctaLabelEn, primaryCtaUrl)}
+          <p style="margin:14px 0 0 0;font-family:${INDEVA_EMAIL_FONT};font-size:12px;color:${INDEVA_EMAIL_COLORS.midnightMuted};">
+            <a href="${escapeHtml(websiteUrl)}" target="_blank" style="color:${INDEVA_EMAIL_COLORS.accentOnMidnight};text-decoration:none;font-weight:500;">Visit ${safeDomain} &rarr;</a>
+          </p>
+        </div>
+      </td>
+    </tr>
 
-  return `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>${escapeHtml(buildBilingualSubject(episode, vars))}</title>
-    </head>
-    <body style="margin: 0; padding: 0; background-color: #f4f6f8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-      <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f6f8; padding: 36px 14px;">
-        <tr>
-          <td align="center">
-            <table width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;">
+    <!-- BAND 3: Editorial White Hero (Spanish) -->
+    <tr>
+      <td id="espanol" class="band-pad" style="padding:46px 44px 36px 44px;background-color:#ffffff;">
+        <p style="margin:0 0 10px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.accent};">
+          ${categoryEs}
+        </p>
+        <h2 style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:28px;font-weight:400;line-height:35px;letter-spacing:-0.7px;color:#111111;">
+          ${headlineEs}
+        </h2>
+        ${buildIndevaAccentRule(14, 18)}
+        <p style="margin:0 0 10px 0;font-family:${INDEVA_EMAIL_FONT};font-size:15px;font-weight:600;line-height:22px;color:#111111;">
+          Hola ${safeFirstName},
+        </p>
+        <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;font-weight:400;line-height:22px;color:#334155;max-width:540px;">
+          ${introEs}
+        </p>
+      </td>
+    </tr>
 
-              <!-- Brand Header -->
-              <tr>
-                <td style="padding: 34px 36px 28px 36px; background: linear-gradient(135deg, #ff8f26 0%, #f97316 100%); text-align: center;">
-                  <p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 700; color: #ffedd5; text-transform: uppercase; letter-spacing: 1.4px;">
-                    Monday Website Growth Series · Week ${episode.weekNumber}
-                  </p>
-                  <h1 style="margin: 0; color: #ffffff; font-size: 25px; font-weight: 800; letter-spacing: -0.4px;">
-                    Indeva Websites
-                  </h1>
-                  <p style="margin: 8px 0 0 0; font-size: 12px; color: #fff7ed;">
-                    <a href="#espanol" style="color: #ffffff; font-weight: 700; text-decoration: underline;">Leer en Español ↓</a>
-                  </p>
-                </td>
-              </tr>
+    <!-- BAND 4: Soft Neutral Numbered Tips (Spanish) -->
+    <tr>
+      <td class="band-pad" style="padding:42px 44px 46px 44px;background-color:${INDEVA_EMAIL_COLORS.offWhite};">
+        ${tipsEsRows}
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-top:32px;border-top:1px solid #E2E8F0;">
+          <tr>
+            <td style="padding-top:22px;">
+              <p style="margin:0 0 6px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.accent};">
+                Acción Rápida de 5 Minutos Esta Semana
+              </p>
+              <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;">
+                ${actionStepEs}
+              </p>
+            </td>
+          </tr>
+        </table>
+        <div style="text-align:center;padding-top:32px;">
+          ${buildIndevaButton(ctaLabelEs, primaryCtaUrl)}
+        </div>
+      </td>
+    </tr>
 
-              <!-- ENGLISH SECTION -->
-              <tr>
-                <td style="padding: 34px 36px 28px 36px;">
-                  <p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 700; color: #ff8f26; text-transform: uppercase; letter-spacing: 1px;">
-                    ${categoryEn}
-                  </p>
-                  <h2 style="margin: 0 0 14px 0; font-size: 21px; line-height: 28px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">
-                    ${headlineEn}
-                  </h2>
-                  <p style="margin: 0 0 14px 0; font-size: 15px; color: #1e293b; font-weight: 600;">
-                    Hi ${safeFirstName},
-                  </p>
-                  <p style="margin: 0 0 22px 0; font-size: 14px; line-height: 22px; color: #475569;">
-                    ${introEn}
-                  </p>
+    <!-- BAND 5: Direct Help Band (White) -->
+    <tr>
+      <td class="band-pad" style="padding:36px 44px;background-color:#ffffff;text-align:center;">
+        <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:${INDEVA_EMAIL_COLORS.mutedBody};">
+          Want our team to apply these updates on <strong style="color:#111111;">${safeDomain}</strong>? Reply directly to this email or visit your <a href="${escapeHtml(portalUrl)}" target="_blank" style="color:${INDEVA_EMAIL_COLORS.accent};text-decoration:none;font-weight:500;">Client Portal &rarr;</a>
+        </p>
+      </td>
+    </tr>
 
-                  <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 10px;">
-                    ${renderTips(episode.tipsEn)}
-                  </table>
-
-                  <div style="background-color: #fff7ed; border-left: 4px solid #ff8f26; border-radius: 6px; padding: 14px 16px; margin-top: 8px;">
-                    <p style="margin: 0 0 4px 0; font-size: 11px; font-weight: 800; color: #c2410c; text-transform: uppercase; letter-spacing: 0.6px;">
-                      This Week's 5-Minute Action
-                    </p>
-                    <p style="margin: 0; font-size: 13px; line-height: 20px; color: #7c2d12;">
-                      ${actionStepEn}
-                    </p>
-                  </div>
-                </td>
-              </tr>
-
-              <!-- BILINGUAL DIVIDER -->
-              <tr>
-                <td id="espanol" style="padding: 0 36px;">
-                  <table width="100%" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td style="border-top: 1px solid #e2e8f0; height: 1px; line-height: 1px;">&nbsp;</td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-
-              <!-- SPANISH SECTION -->
-              <tr>
-                <td style="padding: 28px 36px 32px 36px;">
-                  <p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 700; color: #ff8f26; text-transform: uppercase; letter-spacing: 1px;">
-                    ${categoryEs}
-                  </p>
-                  <h2 style="margin: 0 0 14px 0; font-size: 21px; line-height: 28px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px;">
-                    ${headlineEs}
-                  </h2>
-                  <p style="margin: 0 0 14px 0; font-size: 15px; color: #1e293b; font-weight: 600;">
-                    Hola ${safeFirstName},
-                  </p>
-                  <p style="margin: 0 0 22px 0; font-size: 14px; line-height: 22px; color: #475569;">
-                    ${introEs}
-                  </p>
-
-                  <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 10px;">
-                    ${renderTips(episode.tipsEs)}
-                  </table>
-
-                  <div style="background-color: #fff7ed; border-left: 4px solid #ff8f26; border-radius: 6px; padding: 14px 16px; margin-top: 8px;">
-                    <p style="margin: 0 0 4px 0; font-size: 11px; font-weight: 800; color: #c2410c; text-transform: uppercase; letter-spacing: 0.6px;">
-                      Acción Rápida de 5 Minutos Esta Semana
-                    </p>
-                    <p style="margin: 0; font-size: 13px; line-height: 20px; color: #7c2d12;">
-                      ${actionStepEs}
-                    </p>
-                  </div>
-                </td>
-              </tr>
-
-              <!-- UNIFIED DARK CTA CARD -->
-              <tr>
-                <td style="padding: 0 36px 32px 36px;">
-                  <div style="background-color: #0B1220; border-radius: 14px; padding: 24px 26px; text-align: center;">
-                    <p style="margin: 0 0 6px 0; font-size: 11px; font-weight: 700; color: #ff8f26; text-transform: uppercase; letter-spacing: 1px;">
-                      ${safeDomain} · Indeva Client Portal
-                    </p>
-                    <p style="margin: 0 0 18px 0; font-size: 13px; line-height: 20px; color: #cbd5e1;">
-                      Want our team to apply these updates for you? / ¿Quieres que nuestro equipo aplique estas mejoras por ti?
-                    </p>
-                    <a href="${escapeHtml(primaryCtaUrl)}" target="_blank" style="display: inline-block; background-color: #ff8f26; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; padding: 12px 26px; border-radius: 10px; margin: 0 4px 8px 4px;">
-                      ${ctaLabelEn} / ${ctaLabelEs} →
-                    </a>
-                    <div style="margin-top: 10px;">
-                      <a href="${escapeHtml(websiteUrl)}" target="_blank" style="color: #94a3b8; font-size: 12px; text-decoration: underline;">
-                        Visit ${safeDomain}
-                      </a>
-                      <span style="color: #475569; font-size: 12px;"> &nbsp;·&nbsp; </span>
-                      <a href="${escapeHtml(portalUrl)}" target="_blank" style="color: #94a3b8; font-size: 12px; text-decoration: underline;">
-                        Client Portal
-                      </a>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <!-- FOOTER -->
-              <tr>
-                <td style="padding: 22px 36px; background-color: #f8fafc; border-top: 1px solid #e2e8f0; text-align: center;">
-                  <p style="font-size: 12px; color: #64748b; margin: 0 0 8px 0;">
-                    Need help? Reply to this email or contact <a href="mailto:web@indevasa.com" style="color: #ea580c; text-decoration: none; font-weight: 600;">web@indevasa.com</a>
-                  </p>
-                  <p style="font-size: 11px; color: #94a3b8; margin: 0 0 8px 0;">
-                    You are receiving this weekly Monday tip as an active Indeva Websites client. Critical hosting &amp; renewal notices are managed separately.
-                  </p>
-                  <p style="font-size: 11px; color: #94a3b8; margin: 0;">
-                    <a href="${escapeHtml(unsubscribeUrl)}" style="color: #64748b; text-decoration: underline;">Unsubscribe from weekly tips / Cancelar consejos semanales</a>
-                    &nbsp;·&nbsp; © ${new Date().getFullYear()} Indeva Websites
-                  </p>
-                </td>
-              </tr>
-
-            </table>
-          </td>
-        </tr>
-      </table>
-    </body>
-    </html>
+    ${buildIndevaFooter({
+      baseUrl,
+      extraBottomHtml: `You are receiving this weekly Monday tip as an active Indeva Websites client. Critical hosting &amp; renewal notices are managed separately. &nbsp;&bull;&nbsp; <a href="${escapeHtml(unsubscribeUrl)}" style="color:#676C74;text-decoration:underline;">Unsubscribe / Cancelar consejos semanales</a>`,
+    })}
   `;
+
+  return wrapIndevaBandedEmail({
+    title: buildBilingualSubject(episode, vars),
+    innerRows,
+  });
 }

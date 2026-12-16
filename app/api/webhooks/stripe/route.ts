@@ -3,7 +3,100 @@ import Stripe from 'stripe';
 import { db } from '@/lib/firebaseAdmin';
 import { recordStripeSale } from '@/lib/stripeSale';
 import { isHostingCheckoutInvoice } from '@/lib/stripeInvoiceOrigin';
+import {
+  buildIndevaAccentRule,
+  buildIndevaFooter,
+  buildIndevaHeader,
+  buildIndevaKeyValueTable,
+  escapeEmailHtml,
+  INDEVA_EMAIL_COLORS,
+  INDEVA_EMAIL_FONT,
+  wrapIndevaBandedEmail,
+} from '@/lib/emailLayout';
 import { Resend } from 'resend';
+
+function buildPaymentReceiptHtml(params: {
+  headline: string;
+  customerName: string;
+  orderNumber: number;
+  productNames: string;
+  netSales: number;
+  paidDate: string;
+  introText: string;
+}) {
+  const safeCustomer = escapeEmailHtml(params.customerName);
+  const safeProducts = escapeEmailHtml(params.productNames);
+  const safeDate = escapeEmailHtml(params.paidDate);
+
+  return wrapIndevaBandedEmail({
+    title: `Payment Receipt #${params.orderNumber} • Indeva Websites`,
+    innerRows: `
+      <!-- BAND 1: Editorial White Hero -->
+      <tr>
+        <td class="band-pad" style="padding:36px 44px 40px 44px;background-color:#ffffff;">
+          ${buildIndevaHeader({
+            tagline: 'Websites & Cloud Hosting',
+            rightLabel: 'PAYMENT RECEIPT',
+            rightSubLabel: `#${params.orderNumber}`,
+            withDivider: true,
+          })}
+          <h1 style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:30px;font-weight:400;line-height:38px;letter-spacing:-0.7px;color:#111111;">
+            ${escapeEmailHtml(params.headline)}
+          </h1>
+          ${buildIndevaAccentRule(14, 18)}
+          <p style="margin:0 0 8px 0;font-family:${INDEVA_EMAIL_FONT};font-size:15px;font-weight:600;line-height:24px;color:#111111;">
+            Hello ${safeCustomer},
+          </p>
+          <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;max-width:520px;">
+            ${escapeEmailHtml(params.introText)}
+          </p>
+        </td>
+      </tr>
+
+      <!-- BAND 2: Total Paid Highlight (#1E2235) -->
+      <tr>
+        <td class="band-pad" style="padding:32px 44px;background-color:${INDEVA_EMAIL_COLORS.midnight};">
+          <div style="font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;color:${INDEVA_EMAIL_COLORS.accentOnMidnight};text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px;">
+            Total Amount Paid &middot; Settled
+          </div>
+          <div style="font-family:${INDEVA_EMAIL_FONT};font-size:34px;line-height:40px;font-weight:400;color:#ffffff;letter-spacing:-0.8px;">
+            $${params.netSales.toFixed(2)} USD
+          </div>
+        </td>
+      </tr>
+
+      <!-- BAND 3: Receipt Details (#F9F9F9) -->
+      <tr>
+        <td class="band-pad" style="padding:28px 44px;background-color:${INDEVA_EMAIL_COLORS.offWhite};">
+          ${buildIndevaKeyValueTable([
+            { label: 'Order Number', valueHtml: `#${params.orderNumber}` },
+            { label: 'Payment Date', valueHtml: safeDate },
+            { label: 'Product / Service', valueHtml: safeProducts },
+            {
+              label: 'Status',
+              valueHtml: `<span style="color:${INDEVA_EMAIL_COLORS.success};font-weight:700;">&#10003; Paid &middot; Fully Settled</span>`,
+            },
+            { label: 'Currency', valueHtml: 'USD' },
+          ])}
+        </td>
+      </tr>
+
+      <!-- BAND 4: Confirmation Note (White) -->
+      <tr>
+        <td class="band-pad" style="padding:28px 44px 36px 44px;background-color:#ffffff;">
+          <p style="margin:0 0 12px 0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;">
+            Your balance for this order is now settled. If you have any questions about this receipt, simply reply directly to this email.
+          </p>
+          <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;color:#111111;">
+            Thank you for choosing <strong>Indeva Websites</strong>.
+          </p>
+        </td>
+      </tr>
+
+      ${buildIndevaFooter()}
+    `,
+  });
+}
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy_key_for_build');
 
@@ -91,36 +184,25 @@ export async function POST(request: Request) {
         // Send Custom HTML Email via Resend if email exists
         const resend = getResendClient();
         if (customerEmail && resend) {
+          const paidDateFormatted = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          });
           await resend.emails.send({
             from: 'Indeva Websites <web@indevasa.com>',
             to: customerEmail,
             subject: `Your Receipt for Order #${orderNumber}`,
-            html: `
-              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
-                <h2 style="color: #ff8f26; text-align: center;">Thank You for Your Purchase!</h2>
-                <p>Hi ${customerName},</p>
-                <p>We've successfully processed your payment. Here are your order details:</p>
-                
-                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-                  <tr style="background-color: #F9FAFB;">
-                    <td style="padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;">Order Number</td>
-                    <td style="padding: 10px; border: 1px solid #E5E7EB; text-align: right;">#${orderNumber}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;">Product</td>
-                    <td style="padding: 10px; border: 1px solid #E5E7EB; text-align: right;">${productNames}</td>
-                  </tr>
-                  <tr style="background-color: #F9FAFB;">
-                    <td style="padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;">Total Amount</td>
-                    <td style="padding: 10px; border: 1px solid #E5E7EB; text-align: right; font-weight: bold; color: #10B981;">$${netSales.toFixed(2)} USD</td>
-                  </tr>
-                </table>
-
-                <p style="font-size: 13px; color: #6B7280; text-align: center; margin-top: 30px;">
-                  If you have any questions about this invoice, reply directly to this email.
-                </p>
-              </div>
-            `,
+            html: buildPaymentReceiptHtml({
+              headline: 'Payment received.',
+              customerName,
+              orderNumber,
+              productNames: productNames || 'Subscription Plan',
+              netSales,
+              paidDate: paidDateFormatted,
+              introText:
+                'We have successfully received your payment. Thank you for your business. Below is your official payment confirmation and receipt.',
+            }),
           });
           console.log(`✉️ Receipt email sent successfully to ${customerEmail}`);
         }
@@ -193,38 +275,27 @@ export async function POST(request: Request) {
       // Email customer invoice receipt statement via Resend
       const resend = getResendClient();
       if (customerEmail && resend) {
+        const paidDateFormatted = new Date(paymentDate).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
         await resend.emails.send({
           from: 'Indeva Websites <web@indevasa.com>',
           to: customerEmail,
           subject: isRenewal 
             ? `Your Subscription Renewal Order #${orderNumber}`
             : `Your Receipt for Order #${orderNumber}`,
-          html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
-              <h2 style="color: #4F46E5; text-align: center;">Payment Processed Successfully</h2>
-              <p>Hi ${customerName},</p>
-              <p>We've successfully processed your payment. Here are your transaction details:</p>
-              
-              <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-                <tr style="background-color: #F9FAFB;">
-                  <td style="padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;">Order Number</td>
-                  <td style="padding: 10px; border: 1px solid #E5E7EB; text-align: right;">#${orderNumber}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;">Product / Service Plan</td>
-                  <td style="padding: 10px; border: 1px solid #E5E7EB; text-align: right;">${productNames}</td>
-                </tr>
-                <tr style="background-color: #F9FAFB;">
-                  <td style="padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;">Amount Processed</td>
-                  <td style="padding: 10px; border: 1px solid #E5E7EB; text-align: right; font-weight: bold; color: #10B981;">$${netSales.toFixed(2)} USD</td>
-                </tr>
-              </table>
-
-              <p style="font-size: 13px; color: #6B7280; text-align: center; margin-top: 30px;">
-                Thank you for your business. If you have any questions, reply directly to this email.
-              </p>
-            </div>
-          `,
+          html: buildPaymentReceiptHtml({
+            headline: isRenewal ? 'Subscription renewed.' : 'Payment received.',
+            customerName,
+            orderNumber,
+            productNames,
+            netSales,
+            paidDate: paidDateFormatted,
+            introText:
+              'We have successfully processed your payment. Thank you for your business. Below is your official payment confirmation and receipt.',
+          }),
         });
         console.log(`✉️ Invoice statement sent to ${customerEmail}`);
       }

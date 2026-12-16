@@ -5,6 +5,15 @@ import { getAuth } from 'firebase-admin/auth';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Resend } from 'resend';
+import {
+  buildIndevaAccentRule,
+  buildIndevaFooter,
+  buildIndevaHeader,
+  escapeEmailHtml,
+  INDEVA_EMAIL_COLORS,
+  INDEVA_EMAIL_FONT,
+  wrapIndevaBandedEmail,
+} from '@/lib/emailLayout';
 import { db } from '@/lib/firebaseAdmin';
 import {
   CLIENT_SESSION_COOKIE,
@@ -113,48 +122,58 @@ export async function requestClientLoginCode(rawEmail: string) {
     });
 
     const resend = getResendClient();
-    const htmlEmail = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8" />
-        <style>
-          body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background-color: #f8fafc; margin: 0; padding: 24px 16px; }
-          .container { max-width: 520px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; }
-          .header { background-color: #0B1220; padding: 24px 28px; text-align: center; border-bottom: 3px solid #ff8f26; }
-          .header h1 { margin: 0; font-size: 22px; color: #ffffff; letter-spacing: -0.5px; }
-          .header p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-          .content { padding: 30px 28px; }
-          .code-box { background: #fff8f2; border: 1px solid #fed7aa; border-radius: 12px; padding: 20px; text-align: center; margin: 22px 0; }
-          .code { font-family: 'Courier New', monospace; font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #0f172a; }
-          .footer { background: #f8fafc; padding: 16px 24px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; }
-        </style>
-      </head>
-      <body>
-        <div class="container">
-          <div class="header">
-            <h1>indeva<span style="color: #ff8f26;">.</span></h1>
-            <p>Client Hosting &amp; Email Portal</p>
-          </div>
-          <div class="content">
-            <p style="margin-top: 0; font-size: 15px;">Hi ${clientFirstName},</p>
-            <p style="font-size: 14px; color: #475569; line-height: 1.6;">
-              Use the 6-digit verification code below to sign in to your Indeva Client Portal. This code expires in <strong>10 minutes</strong>.
+    const safeFirstName = escapeEmailHtml(clientFirstName);
+    const htmlEmail = wrapIndevaBandedEmail({
+      title: `${code} is your Indeva Client Portal login code`,
+      innerRows: `
+        <!-- BAND 1: White Editorial Hero -->
+        <tr>
+          <td class="band-pad" style="padding:36px 44px 40px 44px;background-color:#ffffff;">
+            ${buildIndevaHeader({
+              tagline: 'Client Hosting & Email Portal',
+              rightLabel: 'LOGIN VERIFICATION',
+              withDivider: true,
+            })}
+            <h1 style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:30px;font-weight:400;line-height:36px;letter-spacing:-0.8px;color:#111111;">
+              Your sign-in code.
+            </h1>
+            ${buildIndevaAccentRule(14, 18)}
+            <p style="margin:0 0 10px 0;font-family:${INDEVA_EMAIL_FONT};font-size:15px;font-weight:600;line-height:22px;color:#111111;">
+              Hi ${safeFirstName},
             </p>
-            <div class="code-box">
-              <div class="code">${code}</div>
+            <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;max-width:520px;">
+              Use the 6-digit verification code below to sign in to your Indeva Client Portal. This code expires in <strong style="color:#111111;">10 minutes</strong>.
+            </p>
+          </td>
+        </tr>
+
+        <!-- BAND 2: Midnight Code Highlight -->
+        <tr>
+          <td class="band-pad" style="padding:36px 44px;background-color:${INDEVA_EMAIL_COLORS.midnight};text-align:center;">
+            <div style="font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;color:${INDEVA_EMAIL_COLORS.accentOnMidnight};text-transform:uppercase;letter-spacing:1.4px;margin-bottom:12px;">
+              One-Time Verification Code
             </div>
-            <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin-bottom: 0;">
-              If you did not request this code, you can safely ignore this email.
+            <div style="font-family:'Courier New',Courier,monospace;font-size:38px;font-weight:700;line-height:44px;letter-spacing:10px;color:#ffffff;">
+              ${escapeEmailHtml(code)}
+            </div>
+            <div style="font-family:${INDEVA_EMAIL_FONT};font-size:12px;color:${INDEVA_EMAIL_COLORS.midnightMuted};margin-top:12px;">
+              Valid for 10 minutes &bull; Single use only
+            </div>
+          </td>
+        </tr>
+
+        <!-- BAND 3: Security Note -->
+        <tr>
+          <td class="band-pad" style="padding:32px 44px;background-color:#ffffff;">
+            <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:${INDEVA_EMAIL_COLORS.mutedBody};">
+              If you did not request this code, you can safely ignore this email. Your account remains secure.
             </p>
-          </div>
-          <div class="footer">
-            &copy; ${new Date().getFullYear()} Indeva Websites · indevasa.com
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
+          </td>
+        </tr>
+
+        ${buildIndevaFooter()}
+      `,
+    });
 
     const sendRes = await resend.emails.send({
       from: 'Indeva Client Portal <web@indevasa.com>',

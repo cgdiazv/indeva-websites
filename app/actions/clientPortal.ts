@@ -5,6 +5,15 @@ import { db } from '@/lib/firebaseAdmin';
 import { requireClientSession } from '@/lib/clientSession';
 import { type HostingAccount } from '@/lib/hostingUtils';
 import { createHostingRenewalCheckoutSession } from '@/lib/stripeRenewal';
+import {
+  buildIndevaAccentRule,
+  buildIndevaFooter,
+  buildIndevaHeader,
+  buildIndevaKeyValueTable,
+  INDEVA_EMAIL_COLORS,
+  INDEVA_EMAIL_FONT,
+  wrapIndevaBandedEmail,
+} from '@/lib/emailLayout';
 
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY;
@@ -130,81 +139,112 @@ export async function submitClientSupportRequest(input: {
     const safeSubject = escapeHtml(subject || category);
     const safeDetails = escapeHtml(details);
 
-    const adminHtml = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8" />
-        <style>
-          body { font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6; margin: 0; padding: 16px; background: #f8fafc; }
-          .card { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
-          .header { background: #0B1220; color: #ffffff; padding: 20px 24px; border-bottom: 3px solid #ff8f26; }
-          .content { padding: 24px; }
-          .meta { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 14px; }
-          .meta td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; }
-          .label { font-weight: 700; color: #64748b; width: 140px; }
-          .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; white-space: pre-wrap; font-size: 14px; }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <div class="header">
-            <h2 style="margin: 0; font-size: 18px;">Client Portal Request · ${safeDomain}</h2>
-          </div>
-          <div class="content">
-            <table class="meta">
-              <tr><td class="label">Client:</td><td>${safeName}</td></tr>
-              <tr><td class="label">Email:</td><td><a href="mailto:${session.email}">${session.email}</a></td></tr>
-              <tr><td class="label">Domain:</td><td><strong>${safeDomain}</strong></td></tr>
-              <tr><td class="label">Category:</td><td><strong style="color: #ff8f26;">${safeCategory}</strong></td></tr>
-              <tr><td class="label">Subject:</td><td>${safeSubject}</td></tr>
-            </table>
-            <p style="font-weight: 700; margin-bottom: 8px;">Request Details:</p>
-            <div class="box">${safeDetails}</div>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
+    const adminHtml = wrapIndevaBandedEmail({
+      title: `Client Portal Request · ${domain}`,
+      innerRows: `
+        <!-- BAND 1: White Hero -->
+        <tr>
+          <td class="band-pad" style="padding:36px 44px 36px 44px;background-color:#ffffff;">
+            ${buildIndevaHeader({
+              tagline: 'Client Portal Notification',
+              rightLabel: 'PORTAL REQUEST',
+              rightSubLabel: domain,
+              withDivider: true,
+            })}
+            <h1 style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:28px;font-weight:400;line-height:34px;letter-spacing:-0.7px;color:#111111;">
+              New client support request.
+            </h1>
+            ${buildIndevaAccentRule(14, 16)}
+            <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;">
+              <strong style="color:#111111;">${safeName}</strong> submitted a request from the Indeva Client Portal for <strong style="color:#111111;">${safeDomain}</strong>.
+            </p>
+          </td>
+        </tr>
 
-    const clientHtml = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8" />
-        <style>
-          body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background: #f8fafc; margin: 0; padding: 24px 16px; }
-          .card { max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
-          .header { background: #0B1220; color: #ffffff; padding: 24px; text-align: center; border-bottom: 3px solid #ff8f26; }
-          .content { padding: 28px; font-size: 14px; line-height: 1.6; }
-          .summary { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 18px 0; }
-          .footer { background: #f8fafc; padding: 16px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <div class="header">
-            <h1 style="margin: 0; font-size: 22px;">indeva<span style="color: #ff8f26;">.</span></h1>
-            <p style="margin: 4px 0 0; font-size: 12px; color: #94a3b8;">Client Support Confirmation</p>
-          </div>
-          <div class="content">
-            <p style="margin-top: 0;">Hi ${escapeHtml(firstName)},</p>
-            <p>We received your request from the Indeva Client Portal and our engineering team is on it. We typically respond within <strong>1 business day</strong>.</p>
-            <div class="summary">
-              <div><strong>Domain:</strong> ${safeDomain}</div>
-              <div><strong>Category:</strong> ${safeCategory}</div>
-              <div><strong>Subject:</strong> ${safeSubject}</div>
-              <div style="margin-top: 10px; white-space: pre-wrap; color: #475569;">${safeDetails}</div>
+        <!-- BAND 2: Request Metadata (#F9F9F9) -->
+        <tr>
+          <td class="band-pad" style="padding:28px 44px;background-color:${INDEVA_EMAIL_COLORS.offWhite};">
+            ${buildIndevaKeyValueTable([
+              { label: 'Client', valueHtml: safeName },
+              {
+                label: 'Email',
+                valueHtml: `<a href="mailto:${escapeHtml(session.email)}" style="color:${INDEVA_EMAIL_COLORS.accent};text-decoration:none;">${escapeHtml(session.email)}</a>`,
+              },
+              { label: 'Domain', valueHtml: safeDomain },
+              { label: 'Category', valueHtml: safeCategory, highlight: true },
+              { label: 'Subject', valueHtml: safeSubject },
+            ])}
+          </td>
+        </tr>
+
+        <!-- BAND 3: Request Details (White) -->
+        <tr>
+          <td class="band-pad" style="padding:32px 44px 38px 44px;background-color:#ffffff;">
+            <p style="margin:0 0 12px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.muted};">
+              Request Details
+            </p>
+            <div style="font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#111111;white-space:pre-wrap;border-left:2px solid ${INDEVA_EMAIL_COLORS.accent};padding-left:16px;">${safeDetails}</div>
+          </td>
+        </tr>
+
+        ${buildIndevaFooter({ compact: true })}
+      `,
+    });
+
+    const clientHtml = wrapIndevaBandedEmail({
+      title: `We received your request for ${domain} — Indeva Websites`,
+      innerRows: `
+        <!-- BAND 1: White Editorial Hero -->
+        <tr>
+          <td class="band-pad" style="padding:36px 44px 40px 44px;background-color:#ffffff;">
+            ${buildIndevaHeader({
+              tagline: 'Client Support',
+              rightLabel: 'REQUEST RECEIVED',
+              rightSubLabel: domain,
+              withDivider: true,
+            })}
+            <h1 style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:30px;font-weight:400;line-height:36px;letter-spacing:-0.8px;color:#111111;">
+              We received your request.
+            </h1>
+            ${buildIndevaAccentRule(14, 18)}
+            <p style="margin:0 0 10px 0;font-family:${INDEVA_EMAIL_FONT};font-size:15px;font-weight:600;line-height:22px;color:#111111;">
+              Hi ${escapeHtml(firstName)},
+            </p>
+            <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;max-width:520px;">
+              Our engineering team has received your request from the Indeva Client Portal and is on it. We typically respond within <strong style="color:#111111;">1 business day</strong>.
+            </p>
+          </td>
+        </tr>
+
+        <!-- BAND 2: Request Summary (#F9F9F9) -->
+        <tr>
+          <td class="band-pad" style="padding:32px 44px;background-color:${INDEVA_EMAIL_COLORS.offWhite};">
+            ${buildIndevaKeyValueTable([
+              { label: 'Domain', valueHtml: safeDomain },
+              { label: 'Category', valueHtml: safeCategory, highlight: true },
+              { label: 'Subject', valueHtml: safeSubject },
+            ])}
+            <div style="margin-top:20px;padding-top:18px;border-top:1px solid #EAECEF;">
+              <p style="margin:0 0 8px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.muted};">
+                Your Message
+              </p>
+              <div style="font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;white-space:pre-wrap;">${safeDetails}</div>
             </div>
-            <p style="margin-bottom: 0; color: #64748b;">Need to add files or screenshots? Simply reply directly to this email.</p>
-          </div>
-          <div class="footer">
-            &copy; ${new Date().getFullYear()} Indeva Websites · web@indevasa.com
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
+          </td>
+        </tr>
+
+        <!-- BAND 3: Follow-up Note (White) -->
+        <tr>
+          <td class="band-pad" style="padding:32px 44px;background-color:#ffffff;">
+            <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:${INDEVA_EMAIL_COLORS.mutedBody};">
+              Need to add files or screenshots? Simply reply directly to this email and they will attach straight to your request.
+            </p>
+          </td>
+        </tr>
+
+        ${buildIndevaFooter()}
+      `,
+    });
 
     const [adminResult] = await Promise.allSettled([
       resend.emails.send({

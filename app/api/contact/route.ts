@@ -1,5 +1,16 @@
 import { Resend } from 'resend';
 import { NextResponse } from 'next/server';
+import {
+  buildIndevaAccentRule,
+  buildIndevaFooter,
+  buildIndevaHeader,
+  buildIndevaKeyValueTable,
+  buildIndevaNumberedRows,
+  escapeEmailHtml,
+  INDEVA_EMAIL_COLORS,
+  INDEVA_EMAIL_FONT,
+  wrapIndevaBandedEmail,
+} from '@/lib/emailLayout';
 
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY;
@@ -52,183 +63,191 @@ export async function POST(request: Request) {
       ? challenge.filter(Boolean).join(', ') || 'Not specified'
       : challenge || 'Not specified';
 
-    // 1. Internal notification email for the Indeva Admin team
-    const adminHtmlEmail = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-      <style>
-        body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; margin: 0; padding: 0; }
-        .container { width: 100%; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; }
-        .header { background-color: #f8f9fa; padding: 20px; border-bottom: 2px solid #ff8f26; }
-        .header h2 { margin: 0; color: #222; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; }
-        .content { padding: 20px; }
-        .data-table { width: 100%; border-collapse: collapse; }
-        .data-table td { padding: 12px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
-        .label { font-weight: bold; color: #555; width: 160px; }
-        .value { color: #000; }
-        .message-box { background-color: #fdfdfd; border: 1px inset #eee; padding: 15px; margin-top: 10px; font-style: italic; white-space: pre-wrap; }
-        .footer { background-color: #f8f9fa; padding: 15px; font-size: 12px; color: #888; text-align: center; }
-        .badge { background: #ff8f26; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
-      </style>
-      </head>
-      <body>
-        <div class="container">
-          <div class="header">
-            <h2>New High-Value Lead Detected <span class="badge">INDEVA</span></h2>
-          </div>
-          <div class="content">
-            <p>Carlos, a new potential partner has requested a Strategy Call via Indevasa.com.</p>
-            
-            <table class="data-table">
-              <tr>
-                <td class="label">Client Name:</td>
-                <td class="value">${name}</td>
-              </tr>
-              <tr>
-                <td class="label">Email Address:</td>
-                <td class="value"><a href="mailto:${email}">${email}</a></td>
-              </tr>
-              <tr>
-                <td class="label">Phone Number:</td>
-                <td class="value">${phone}</td>
-              </tr>
-              <tr>
-                <td class="label">Current Website:</td>
-                <td class="value"><a href="${website}">${website}</a></td>
-              </tr>
-              ${preferredDate && preferredTime ? `
-              <tr>
-                <td class="label">Requested Meeting:</td>
-                <td class="value"><strong style="color: #ff8f26;">${preferredDate} at ${preferredTime} (CST)</strong></td>
-              </tr>
-              ` : ''}
-              <tr>
-                <td class="label">Primary Challenge:</td>
-                <td class="value"><strong>${challengeList}</strong></td>
-              </tr>
-              <tr>
-                <td class="label">Primary Goal:</td>
-                <td class="value">${goal}</td>
-              </tr>
-            </table>
+    const safeName = escapeEmailHtml(name);
+    const safeEmail = escapeEmailHtml(email);
+    const safePhone = escapeEmailHtml(phone);
+    const safeWebsite = escapeEmailHtml(website);
+    const safeGoal = escapeEmailHtml(goal);
+    const safeMessage = escapeEmailHtml(message);
+    const safeChallengeList = escapeEmailHtml(String(challengeList));
+    const safePreferredDate = escapeEmailHtml(preferredDate);
+    const safePreferredTime = escapeEmailHtml(preferredTime);
+    const hasCustomNotes = Boolean(
+      message && message !== 'No message provided' && message !== '15-min growth audit requested.'
+    );
+    const websiteHref = /^https?:\/\//i.test(website) ? website : `https://${website}`;
 
-            <p><strong>Additional Context/Message:</strong></p>
-            <div class="message-box">
-              ${message}
-            </div>
-          </div>
-          <div class="footer">
-            This is an automated priority lead notification from your Indevasa Sales Engine.
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
+    // 1. Internal notification email for the Indeva Admin team
+    const adminHtmlEmail = wrapIndevaBandedEmail({
+      title: `New Strategy Call Request · ${name}`,
+      innerRows: `
+        <!-- BAND 1: White Editorial Hero -->
+        <tr>
+          <td class="band-pad" style="padding:36px 44px 36px 44px;background-color:#ffffff;">
+            ${buildIndevaHeader({
+              tagline: 'Sales Engine Alert',
+              rightLabel: 'PRIORITY LEAD',
+              withDivider: true,
+            })}
+            <h1 style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:28px;font-weight:400;line-height:34px;letter-spacing:-0.7px;color:#111111;">
+              New strategy call request.
+            </h1>
+            ${buildIndevaAccentRule(14, 16)}
+            <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;">
+              Carlos, <strong style="color:#111111;">${safeName}</strong> requested a Strategy Call via indevasa.com.
+            </p>
+          </td>
+        </tr>
+
+        <!-- BAND 2: Lead Metadata (#F9F9F9) -->
+        <tr>
+          <td class="band-pad" style="padding:28px 44px;background-color:${INDEVA_EMAIL_COLORS.offWhite};">
+            ${buildIndevaKeyValueTable([
+              { label: 'Client Name', valueHtml: safeName },
+              {
+                label: 'Email Address',
+                valueHtml: `<a href="mailto:${safeEmail}" style="color:${INDEVA_EMAIL_COLORS.accent};text-decoration:none;">${safeEmail}</a>`,
+              },
+              { label: 'Phone Number', valueHtml: safePhone },
+              {
+                label: 'Current Website',
+                valueHtml:
+                  website !== 'No website provided'
+                    ? `<a href="${escapeEmailHtml(websiteHref)}" target="_blank" style="color:${INDEVA_EMAIL_COLORS.accent};text-decoration:none;">${safeWebsite}</a>`
+                    : safeWebsite,
+              },
+              ...(preferredDate && preferredTime
+                ? [
+                    {
+                      label: 'Requested Meeting',
+                      valueHtml: `${safePreferredDate} at ${safePreferredTime} (CST)`,
+                      highlight: true,
+                    },
+                  ]
+                : []),
+              { label: 'Primary Challenge', valueHtml: safeChallengeList },
+              { label: 'Primary Goal', valueHtml: safeGoal },
+            ])}
+          </td>
+        </tr>
+
+        <!-- BAND 3: Context / Message (White) -->
+        <tr>
+          <td class="band-pad" style="padding:32px 44px 36px 44px;background-color:#ffffff;">
+            <p style="margin:0 0 12px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.muted};">
+              Additional Context / Message
+            </p>
+            <div style="font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#111111;white-space:pre-wrap;border-left:2px solid ${INDEVA_EMAIL_COLORS.accent};padding-left:16px;">${safeMessage}</div>
+          </td>
+        </tr>
+
+        ${buildIndevaFooter({ compact: true })}
+      `,
+    });
 
     // 2. Client-facing confirmation email
     const clientFirstName = name.trim().split(' ')[0] || 'there';
-    const clientHtmlEmail = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.6; margin: 0; padding: 0; background-color: #f8fafc; }
-        .wrapper { width: 100%; padding: 32px 16px; background-color: #f8fafc; }
-        .container { width: 100%; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }
-        .header { background-color: #0b1220; padding: 32px 24px; text-align: center; border-bottom: 3px solid #ff8f26; }
-        .header h1 { margin: 0; color: #ffffff; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
-        .header p { margin: 6px 0 0 0; color: #94a3b8; font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
-        .content { padding: 32px; }
-        .greeting { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 14px; }
-        .lead-text { font-size: 15px; color: #334155; line-height: 1.7; margin-bottom: 24px; }
-        .summary-card { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 26px; }
-        .summary-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 12px; }
-        .summary-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .summary-table td { padding: 6px 0; vertical-align: top; }
-        .summary-label { width: 130px; color: #64748b; font-weight: 600; }
-        .summary-val { color: #0f172a; font-weight: 500; }
-        .steps-card { background-color: #fff8f2; border: 1px solid #fed7aa; border-radius: 12px; padding: 20px; margin-bottom: 26px; }
-        .steps-title { font-size: 14px; font-weight: 700; color: #9a3412; margin-bottom: 12px; }
-        .step-item { margin-bottom: 8px; font-size: 13px; color: #7c2d12; line-height: 1.5; }
-        .step-num { font-weight: 700; color: #ea580c; }
-        .footer { background-color: #f8fafc; padding: 20px 24px; font-size: 12px; color: #94a3b8; text-align: center; border-top: 1px solid #f1f5f9; }
-        .footer a { color: #64748b; text-decoration: underline; }
-      </style>
-      </head>
-      <body>
-        <div class="wrapper">
-          <div class="container">
-            <div class="header">
-              <h1>indeva<span style="color: #ff8f26;">.</span></h1>
-              <p>High-Performance Web Architecture &amp; Automation</p>
-            </div>
-            <div class="content">
-              <div class="greeting">Hi ${clientFirstName},</div>
-              <p class="lead-text">
-                Thank you for requesting a <strong>15-Minute Free Growth Audit</strong>. We have received your project information and our team is already conducting a preliminary technical review of your digital presence.
-              </p>
+    const safeFirstName = escapeEmailHtml(clientFirstName);
+    const clientHtmlEmail = wrapIndevaBandedEmail({
+      title: 'We received your Growth Audit request • Indeva Websites',
+      innerRows: `
+        <!-- BAND 1: Editorial White Hero -->
+        <tr>
+          <td class="band-pad" style="padding:36px 44px 44px 44px;background-color:#ffffff;">
+            ${buildIndevaHeader({
+              tagline: 'Web Architecture & Automation',
+              rightLabel: 'GROWTH AUDIT',
+              withDivider: true,
+            })}
+            <h1 style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:30px;font-weight:400;line-height:36px;letter-spacing:-0.8px;color:#111111;">
+              We received your audit request.
+            </h1>
+            ${buildIndevaAccentRule(14, 18)}
+            <p style="margin:0 0 10px 0;font-family:${INDEVA_EMAIL_FONT};font-size:15px;font-weight:600;line-height:22px;color:#111111;">
+              Hi ${safeFirstName},
+            </p>
+            <p style="margin:0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;max-width:520px;">
+              Thank you for requesting a <strong style="color:#111111;">15-Minute Free Growth Audit</strong>. We have received your project information and our team is already conducting a preliminary technical review of your digital presence.
+            </p>
+          </td>
+        </tr>
 
-              <div class="summary-card">
-                <div class="summary-title">Summary of Your Request</div>
-                <table class="summary-table">
-                  <tr>
-                    <td class="summary-label">Website:</td>
-                    <td class="summary-val">${website}</td>
-                  </tr>
-                  ${preferredDate && preferredTime ? `
-                  <tr>
-                    <td class="summary-label">Requested Time:</td>
-                    <td class="summary-val"><strong style="color: #ff8f26;">${preferredDate} at ${preferredTime} (CST)</strong></td>
-                  </tr>
-                  ` : ''}
-                  <tr>
-                    <td class="summary-label">Goal:</td>
-                    <td class="summary-val">${goal}</td>
-                  </tr>
-                  <tr>
-                    <td class="summary-label">Challenge(s):</td>
-                    <td class="summary-val">${challengeList}</td>
-                  </tr>
-                  ${message && message !== 'No message provided' && message !== '15-min growth audit requested.' ? `
-                  <tr>
-                    <td class="summary-label">Context / Notes:</td>
-                    <td class="summary-val">${message}</td>
-                  </tr>
-                  ` : ''}
-                </table>
+        <!-- BAND 2: Request Summary (#F9F9F9) -->
+        <tr>
+          <td class="band-pad" style="padding:34px 44px 36px 44px;background-color:${INDEVA_EMAIL_COLORS.offWhite};">
+            <h2 style="margin:0 0 18px 0;font-family:${INDEVA_EMAIL_FONT};font-size:22px;font-weight:400;line-height:28px;letter-spacing:-0.5px;color:${INDEVA_EMAIL_COLORS.inkDeep};">
+              Summary of your request
+            </h2>
+            ${buildIndevaKeyValueTable([
+              { label: 'Website', valueHtml: safeWebsite },
+              ...(preferredDate && preferredTime
+                ? [
+                    {
+                      label: 'Requested Time',
+                      valueHtml: `${safePreferredDate} at ${safePreferredTime} (CST)`,
+                      highlight: true,
+                    },
+                  ]
+                : []),
+              { label: 'Goal', valueHtml: safeGoal },
+              { label: 'Challenge(s)', valueHtml: safeChallengeList },
+              ...(hasCustomNotes ? [{ label: 'Context / Notes', valueHtml: safeMessage }] : []),
+            ])}
+          </td>
+        </tr>
+
+        <!-- BAND 3: Midnight 3-Step Next Steps (#1E2235) -->
+        <tr>
+          <td class="band-pad" style="padding:48px 44px 50px 44px;background-color:${INDEVA_EMAIL_COLORS.midnight};">
+            <h2 style="margin:0 0 34px 0;font-family:${INDEVA_EMAIL_FONT};font-size:26px;font-weight:400;line-height:34px;letter-spacing:-0.6px;text-align:center;color:#ffffff;">
+              What happens next
+            </h2>
+            ${buildIndevaNumberedRows(
+              [
+                {
+                  num: '01',
+                  titleHtml: 'Technical Audit',
+                  bodyHtml: 'We analyze your site speed, mobile bottlenecks, and conversion flow.',
+                },
+                {
+                  num: '02',
+                  titleHtml: 'Calendar Confirmation',
+                  bodyHtml:
+                    preferredDate && preferredTime
+                      ? `We will review your requested slot (<strong style="color:#ffffff;">${safePreferredDate} at ${safePreferredTime} CST</strong>) and send your calendar invitation.`
+                      : 'Within <strong style="color:#ffffff;">1 business day</strong>, we will email you a direct link to reserve a time that fits your calendar.',
+                },
+                {
+                  num: '03',
+                  titleHtml: 'Practical Insights',
+                  bodyHtml:
+                    'A focused 15-minute video discussion about your real bottlenecks &mdash; not a forced sales script.',
+                },
+              ],
+              { dark: true }
+            )}
+          </td>
+        </tr>
+
+        <!-- BAND 4: Personal Sign-Off (White) -->
+        <tr>
+          <td class="band-pad" style="padding:36px 44px 40px 44px;background-color:#ffffff;">
+            <p style="margin:0 0 22px 0;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;">
+              If you have any urgent questions or materials you would like us to review ahead of time, simply reply directly to this email.
+            </p>
+            <div style="border-top:1px solid #EAECEF;padding-top:18px;font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:21px;">
+              <div style="font-weight:700;color:#111111;">Carlos Diaz</div>
+              <div style="color:${INDEVA_EMAIL_COLORS.accent};font-weight:600;">Indeva Websites</div>
+              <div style="color:#676C74;font-size:13px;margin-top:2px;">
+                <a href="https://indevasa.com" style="color:#676C74;text-decoration:none;">indevasa.com</a> &bull; web@indevasa.com &bull; (209) 286-6546
               </div>
-
-              <div class="steps-card">
-                <div class="steps-title">What Happens Next:</div>
-                <div class="step-item"><span class="step-num">1. Technical Audit:</span> We analyze your site speed, mobile bottlenecks, and conversion flow.</div>
-                <div class="step-item"><span class="step-num">2. Calendar Confirmation:</span> ${preferredDate && preferredTime ? `We will review your requested slot (<strong>${preferredDate} at ${preferredTime} CST</strong>) and send your calendar invitation.` : `Within <strong>1 business day</strong>, we will email you a direct link to reserve a time that fits your calendar.`}</div>
-                <div class="step-item"><span class="step-num">3. Practical Insights:</span> A focused 15-minute video discussion about your real bottlenecks—not a forced sales script.</div>
-              </div>
-
-              <p style="font-size: 14px; color: #475569; margin-bottom: 24px;">
-                If you have any urgent questions or materials you would like us to review ahead of time, simply reply directly to this email.
-              </p>
-
-              <div style="border-top: 1px solid #f1f5f9; padding-top: 20px; font-size: 14px; color: #334155;">
-                <p style="margin: 0 0 2px 0; font-weight: 700; color: #0f172a;">Carlos Diaz</p>
-                <p style="margin: 0; color: #ff8f26; font-weight: 600;">Indeva Websites</p>
-                <p style="margin: 4px 0 0 0; color: #64748b; font-size: 13px;">
-                  <a href="https://indevasa.com" style="color: #64748b; text-decoration: none;">indevasa.com</a> · web@indevasa.com · (209) 286-6546
-                </p>
-              </div>
             </div>
-            <div class="footer">
-              12828 Willow Centre Dr Ste D, Houston, TX 77066<br/>
-              &copy; ${new Date().getFullYear()} Indeva Websites. All rights reserved.
-            </div>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
+          </td>
+        </tr>
+
+        ${buildIndevaFooter()}
+      `,
+    });
 
     const clientTextEmail = `Hi ${clientFirstName},
 
