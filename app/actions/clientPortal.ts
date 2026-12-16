@@ -6,6 +6,12 @@ import { requireClientSession } from '@/lib/clientSession';
 import { type HostingAccount } from '@/lib/hostingUtils';
 import { createHostingRenewalCheckoutSession } from '@/lib/stripeRenewal';
 import {
+  formatAttachmentSize,
+  MAX_PORTAL_ATTACHMENT_BYTES,
+  MAX_PORTAL_ATTACHMENT_COUNT,
+  sanitizeAttachmentFilename,
+} from '@/lib/portalUploads';
+import {
   buildIndevaAccentRule,
   buildIndevaFooter,
   buildIndevaHeader,
@@ -101,6 +107,7 @@ export async function submitClientSupportRequest(input: {
   category: PortalRequestCategory;
   subject: string;
   details: string;
+  uploadIds?: string[];
 }) {
   try {
     const session = await requireClientSession();
@@ -111,6 +118,22 @@ export async function submitClientSupportRequest(input: {
       : 'Billing / General Support';
     const subject = (input.subject || '').trim().slice(0, 140);
     const details = (input.details || '').trim().slice(0, 3000);
+    const rawUploadIds = Array.isArray(input.uploadIds) ? input.uploadIds : [];
+    const uploadIds = [
+      ...new Set(
+        rawUploadIds
+          .filter((id): id is string => typeof id === 'string')
+          .map((id) => id.trim())
+          .filter((id) => /^upl_[a-z0-9_]+$/i.test(id))
+      ),
+    ];
+
+    if (uploadIds.length > MAX_PORTAL_ATTACHMENT_COUNT) {
+      return {
+        success: false,
+        error: `You can attach up to ${MAX_PORTAL_ATTACHMENT_COUNT} photos or files per request.`,
+      };
+    }
 
     if (!hostingId || !details) {
       return { success: false, error: 'Please include details for your request.' };
@@ -128,6 +151,65 @@ export async function submitClientSupportRequest(input: {
       return { success: false, error: 'Unauthorized hosting account selection.' };
     }
 
+    // Reassemble verified uploaded files from Firestore
+    const loadedAttachments: Array<{
+      uploadId: string;
+      filename: string;
+      contentType: string;
+      size: number;
+      buffer: Buffer;
+    }> = [];
+
+    for (const uploadId of uploadIds) {
+      const uploadRef = db.collection('_portal_request_uploads').doc(uploadId);
+      const uploadSnap = await uploadRef.get();
+      if (!uploadSnap.exists) {
+        return {
+          success: false,
+          error: 'One of your uploaded files expired before submission. Please re-attach and try again.',
+        };
+      }
+
+      const uploadMeta = uploadSnap.data() || {};
+      if (
+        uploadMeta.ownerEmail !== session.email ||
+        uploadMeta.hostingId !== hostingId ||
+        (typeof uploadMeta.expiresAt === 'number' && uploadMeta.expiresAt < Date.now())
+      ) {
+        return {
+          success: false,
+          error: 'Unauthorized or expired file upload. Please re-attach your files and try again.',
+        };
+      }
+
+      const chunksSnap = await uploadRef.collection('chunks').orderBy('index', 'asc').get();
+      const buffers: Buffer[] = [];
+      for (const chunkDoc of chunksSnap.docs) {
+        const raw = chunkDoc.data().data;
+        if (Buffer.isBuffer(raw)) {
+          buffers.push(raw);
+        } else if (raw instanceof Uint8Array) {
+          buffers.push(Buffer.from(raw));
+        }
+      }
+
+      const fullBuffer = Buffer.concat(buffers);
+      if (fullBuffer.length === 0 || fullBuffer.length > MAX_PORTAL_ATTACHMENT_BYTES) {
+        return {
+          success: false,
+          error: `Attachment "${String(uploadMeta.filename || uploadId)}" exceeds the 1 MB limit.`,
+        };
+      }
+
+      loadedAttachments.push({
+        uploadId,
+        filename: sanitizeAttachmentFilename(String(uploadMeta.filename || 'attachment')),
+        contentType: String(uploadMeta.contentType || 'application/octet-stream'),
+        size: fullBuffer.length,
+        buffer: fullBuffer,
+      });
+    }
+
     const domain = data.domain || 'Unknown domain';
     const customerName = data.customerName || session.email;
     const firstName = customerName.split(' ')[0] || 'there';
@@ -138,6 +220,35 @@ export async function submitClientSupportRequest(input: {
     const safeCategory = escapeHtml(category);
     const safeSubject = escapeHtml(subject || category);
     const safeDetails = escapeHtml(details);
+
+    const attachmentSummaryText =
+      loadedAttachments.length > 0
+        ? `${loadedAttachments.length} file${loadedAttachments.length === 1 ? '' : 's'} attached`
+        : '';
+
+    const attachmentListHtml =
+      loadedAttachments.length > 0
+        ? `<div style="margin-top:20px;padding-top:18px;border-top:1px solid #EAECEF;">
+            <p style="margin:0 0 10px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.muted};">
+              Attached Photos &amp; Files (${loadedAttachments.length})
+            </p>
+            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;">
+              ${loadedAttachments
+                .map(
+                  (att, idx) => `
+                  <tr>
+                    <td style="padding:6px 10px 6px 0;font-family:${INDEVA_EMAIL_FONT};font-size:13px;color:#111111;font-weight:500;${idx === loadedAttachments.length - 1 ? '' : 'border-bottom:1px solid #EAECEF;'}">
+                      ${escapeHtml(att.filename)}
+                    </td>
+                    <td align="right" style="padding:6px 0;font-family:${INDEVA_EMAIL_FONT};font-size:12px;color:#676C74;white-space:nowrap;${idx === loadedAttachments.length - 1 ? '' : 'border-bottom:1px solid #EAECEF;'}">
+                      ${escapeHtml(formatAttachmentSize(att.size))}
+                    </td>
+                  </tr>`
+                )
+                .join('')}
+            </table>
+          </div>`
+        : '';
 
     const adminHtml = wrapIndevaBandedEmail({
       title: `Client Portal Request · ${domain}`,
@@ -173,6 +284,9 @@ export async function submitClientSupportRequest(input: {
               { label: 'Domain', valueHtml: safeDomain },
               { label: 'Category', valueHtml: safeCategory, highlight: true },
               { label: 'Subject', valueHtml: safeSubject },
+              ...(attachmentSummaryText
+                ? [{ label: 'Attachments', valueHtml: escapeHtml(attachmentSummaryText) }]
+                : []),
             ])}
           </td>
         </tr>
@@ -184,6 +298,7 @@ export async function submitClientSupportRequest(input: {
               Request Details
             </p>
             <div style="font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#111111;white-space:pre-wrap;border-left:2px solid ${INDEVA_EMAIL_COLORS.accent};padding-left:16px;">${safeDetails}</div>
+            ${attachmentListHtml}
           </td>
         </tr>
 
@@ -223,6 +338,9 @@ export async function submitClientSupportRequest(input: {
               { label: 'Domain', valueHtml: safeDomain },
               { label: 'Category', valueHtml: safeCategory, highlight: true },
               { label: 'Subject', valueHtml: safeSubject },
+              ...(attachmentSummaryText
+                ? [{ label: 'Attachments', valueHtml: escapeHtml(attachmentSummaryText) }]
+                : []),
             ])}
             <div style="margin-top:20px;padding-top:18px;border-top:1px solid #EAECEF;">
               <p style="margin:0 0 8px 0;font-family:${INDEVA_EMAIL_FONT};font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${INDEVA_EMAIL_COLORS.muted};">
@@ -230,6 +348,7 @@ export async function submitClientSupportRequest(input: {
               </p>
               <div style="font-family:${INDEVA_EMAIL_FONT};font-size:14px;line-height:22px;color:#334155;white-space:pre-wrap;">${safeDetails}</div>
             </div>
+            ${attachmentListHtml}
           </td>
         </tr>
 
@@ -246,26 +365,52 @@ export async function submitClientSupportRequest(input: {
       `,
     });
 
-    const [adminResult] = await Promise.allSettled([
-      resend.emails.send({
-        from: 'Indeva Client Portal <web@indevasa.com>',
-        to: ['web@indevasa.com'],
-        replyTo: session.email,
-        subject: `[Portal · ${domain}] ${category}: ${subject || 'New Request'}`,
-        html: adminHtml,
-      }),
-      resend.emails.send({
-        from: 'Indeva Websites <web@indevasa.com>',
-        to: [session.email],
-        replyTo: 'web@indevasa.com',
-        subject: `We received your request for ${domain} — Indeva Websites`,
-        html: clientHtml,
-      }),
-    ]);
+    const resendAttachments = loadedAttachments.map((att) => ({
+      filename: att.filename,
+      content: att.buffer,
+    }));
 
-    if (adminResult.status === 'rejected' || adminResult.value.error) {
-      console.error('Failed sending portal support request:', adminResult);
+    const adminResult = await resend.emails.send({
+      from: 'Indeva Client Portal <web@indevasa.com>',
+      to: ['web@indevasa.com'],
+      replyTo: session.email,
+      subject: `[Portal · ${domain}] ${category}: ${subject || 'New Request'}`,
+      html: adminHtml,
+      ...(resendAttachments.length > 0 ? { attachments: resendAttachments } : {}),
+    });
+
+    if (adminResult.error) {
+      console.error('Failed sending portal support request:', adminResult.error);
       return { success: false, error: 'Could not dispatch your request. Please email web@indevasa.com.' };
+    }
+
+    // Small pause before client confirmation to stay comfortably within Resend rate limits
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const clientResult = await resend.emails.send({
+      from: 'Indeva Websites <web@indevasa.com>',
+      to: [session.email],
+      replyTo: 'web@indevasa.com',
+      subject: `We received your request for ${domain} — Indeva Websites`,
+      html: clientHtml,
+    });
+    if (clientResult.error) {
+      console.warn('Portal support request delivered to admin, but client confirmation failed:', clientResult.error);
+    }
+
+    // Clean up temporary upload docs in Firestore after successful dispatch
+    if (loadedAttachments.length > 0) {
+      await Promise.allSettled(
+        loadedAttachments.map(async (att) => {
+          const uploadRef = db.collection('_portal_request_uploads').doc(att.uploadId);
+          const chunks = await uploadRef.collection('chunks').get();
+          const batch = db.batch();
+          for (const chunkDoc of chunks.docs) {
+            batch.delete(chunkDoc.ref);
+          }
+          batch.delete(uploadRef);
+          await batch.commit();
+        })
+      );
     }
 
     return { success: true };

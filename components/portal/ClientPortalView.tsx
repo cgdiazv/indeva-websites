@@ -1,10 +1,17 @@
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect, useRef, useTransition } from 'react';
 import Link from 'next/link';
 import type { ClientHostingAccount } from '@/lib/hostingUtils';
 import type { ClientPaymentRecord } from '@/lib/clientSession';
 import type { SiteLiveTelemetry } from '@/lib/siteStatusClient';
+import {
+  formatAttachmentSize,
+  getFileExtension,
+  MAX_PORTAL_ATTACHMENT_COUNT,
+  PORTAL_UPLOAD_ACCEPT,
+  validatePortalAttachment,
+} from '@/lib/portalUploads';
 import { clientLogout } from '@/app/actions/clientAuth';
 import {
   createClientRenewalCheckout,
@@ -24,6 +31,13 @@ interface ClientPortalViewProps {
 }
 
 type PortalTab = 'overview' | 'email' | 'files' | 'billing' | 'requests';
+
+interface SelectedRequestFile {
+  id: string;
+  file: File;
+  kind: 'photo' | 'file';
+  previewUrl: string | null;
+}
 
 function formatDate(dateStr?: string | null) {
   if (!dateStr) return '—';
@@ -97,10 +111,28 @@ export default function ClientPortalView({
   const [reqCategory, setReqCategory] = useState<PortalRequestCategory>('Website Content Update');
   const [reqSubject, setReqSubject] = useState('');
   const [reqDetails, setReqDetails] = useState('');
+  const [reqFiles, setReqFiles] = useState<SelectedRequestFile[]>([]);
+  const [reqFileError, setReqFileError] = useState<string | null>(null);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
+  const [uploadProgressText, setUploadProgressText] = useState('');
   const [isSendingReq, setIsSendingReq] = useState(false);
   const [reqFeedback, setReqFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const reqFilesRef = useRef<SelectedRequestFile[]>([]);
+
+  useEffect(() => {
+    reqFilesRef.current = reqFiles;
+  }, [reqFiles]);
+
+  useEffect(() => {
+    return () => {
+      for (const item of reqFilesRef.current) {
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      }
+    };
+  }, []);
 
   const activeAccount =
     accounts.find((acc) => acc.id === selectedAccountId) || accounts[0] || null;
@@ -154,27 +186,135 @@ export default function ClientPortalView({
     }
   };
 
+  const addRequestFiles = (incoming: FileList | File[]) => {
+    const fileArray = Array.from(incoming || []);
+    if (fileArray.length === 0) return;
+
+    setReqFileError(null);
+    const errors: string[] = [];
+
+    setReqFiles((prev) => {
+      const next = [...prev];
+      for (const file of fileArray) {
+        if (next.length >= MAX_PORTAL_ATTACHMENT_COUNT) {
+          errors.push(
+            `Maximum of ${MAX_PORTAL_ATTACHMENT_COUNT} photos/files per request reached.`
+          );
+          break;
+        }
+
+        const isDuplicate = next.some(
+          (item) =>
+            item.file.name === file.name &&
+            item.file.size === file.size &&
+            item.file.lastModified === file.lastModified
+        );
+        if (isDuplicate) continue;
+
+        const check = validatePortalAttachment({
+          name: file.name,
+          size: file.size,
+          type: file.type,
+        });
+        if (!check.valid) {
+          errors.push(check.error);
+          continue;
+        }
+
+        next.push({
+          id: `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2, 7)}`,
+          file,
+          kind: check.kind,
+          previewUrl: check.kind === 'photo' ? URL.createObjectURL(file) : null,
+        });
+      }
+      return next;
+    });
+
+    if (errors.length > 0) {
+      setReqFileError(errors.join(' '));
+    }
+  };
+
+  const removeRequestFile = (id: string) => {
+    setReqFileError(null);
+    setReqFiles((prev) => {
+      const target = prev.find((item) => item.id === id);
+      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+
+  const clearRequestFiles = () => {
+    setReqFiles((prev) => {
+      for (const item of prev) {
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      }
+      return [];
+    });
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeAccount || isSendingReq) return;
     setIsSendingReq(true);
     setReqFeedback(null);
+    setReqFileError(null);
+    setUploadProgressText('');
 
     try {
+      const uploadIds: string[] = [];
+
+      for (let i = 0; i < reqFiles.length; i++) {
+        const item = reqFiles[i];
+        setUploadProgressText(`Uploading file ${i + 1} of ${reqFiles.length}...`);
+
+        const formData = new FormData();
+        formData.append('hostingId', activeAccount.id);
+        formData.append('file', item.file);
+
+        const uploadRes = await fetch('/api/portal/request-upload', {
+          method: 'POST',
+          body: formData,
+        });
+        const uploadJson = await uploadRes.json().catch(() => ({}));
+
+        if (!uploadRes.ok || !uploadJson.success || !uploadJson.uploadId) {
+          setReqFeedback({
+            type: 'error',
+            text:
+              uploadJson.error ||
+              `Failed to upload "${item.file.name}". Please check the format and 1 MB size limit.`,
+          });
+          return;
+        }
+
+        uploadIds.push(uploadJson.uploadId);
+      }
+
+      setUploadProgressText(reqFiles.length > 0 ? 'Sending request & attachments...' : '');
+
       const res = await submitClientSupportRequest({
         hostingId: activeAccount.id,
         category: reqCategory,
         subject: reqSubject,
         details: reqDetails,
+        uploadIds,
       });
 
       if (res.success) {
+        const fileNote =
+          uploadIds.length > 0
+            ? ` with ${uploadIds.length} attached ${uploadIds.length === 1 ? 'file' : 'files'}`
+            : '';
         setReqFeedback({
           type: 'success',
-          text: 'Your request has been sent to our engineering team. We sent a confirmation copy to your email and typically respond within 1 business day.',
+          text: `Your request${fileNote} has been sent to our engineering team. We sent a confirmation copy to your email and typically respond within 1 business day.`,
         });
         setReqSubject('');
         setReqDetails('');
+        clearRequestFiles();
       } else {
         setReqFeedback({
           type: 'error',
@@ -188,6 +328,7 @@ export default function ClientPortalView({
       });
     } finally {
       setIsSendingReq(false);
+      setUploadProgressText('');
     }
   };
 
@@ -675,7 +816,7 @@ export default function ClientPortalView({
 
             {/* TAB 5: REQUEST CHANGES & SUPPORT */}
             {activeTab === 'requests' && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm max-w-2xl">
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm max-w-3xl">
                 <div className="space-y-1 mb-6">
                   <h2 className="text-2xl font-extrabold tracking-tight text-slate-950">
                     Request a Change, Email Setup, or Backup
@@ -765,6 +906,162 @@ export default function ClientPortalView({
                     />
                   </div>
 
+                  {/* Photos & Files Upload */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label
+                        htmlFor="req-files"
+                        className="block text-xs font-semibold text-slate-700"
+                      >
+                        Photos &amp; Files (optional)
+                      </label>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {reqFiles.length} / {MAX_PORTAL_ATTACHMENT_COUNT} attached
+                        {reqFiles.length > 0 &&
+                          ` · ${formatAttachmentSize(
+                            reqFiles.reduce((sum, item) => sum + item.file.size, 0)
+                          )}`}
+                      </span>
+                    </div>
+
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (!isDraggingFiles) setIsDraggingFiles(true);
+                      }}
+                      onDragLeave={(e) => {
+                        e.preventDefault();
+                        setIsDraggingFiles(false);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setIsDraggingFiles(false);
+                        if (e.dataTransfer.files?.length) {
+                          addRequestFiles(e.dataTransfer.files);
+                        }
+                      }}
+                      className={`rounded-2xl border-2 border-dashed p-5 text-center transition-colors ${
+                        isDraggingFiles
+                          ? 'border-[#ff8f26] bg-orange-50/50'
+                          : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
+                      }`}
+                    >
+                      <input
+                        ref={fileInputRef}
+                        id="req-files"
+                        type="file"
+                        multiple
+                        accept={PORTAL_UPLOAD_ACCEPT}
+                        disabled={isSendingReq || reqFiles.length >= MAX_PORTAL_ATTACHMENT_COUNT}
+                        onChange={(e) => {
+                          if (e.target.files?.length) {
+                            addRequestFiles(e.target.files);
+                            e.target.value = '';
+                          }
+                        }}
+                        className="hidden"
+                      />
+
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center text-slate-500">
+                          <svg
+                            className="w-5 h-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={1.8}
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+                            />
+                          </svg>
+                        </div>
+
+                        <div className="space-y-0.5">
+                          <p className="text-xs sm:text-sm font-semibold text-slate-700">
+                            Drag &amp; drop photos or files here, or{' '}
+                            <button
+                              type="button"
+                              disabled={
+                                isSendingReq || reqFiles.length >= MAX_PORTAL_ATTACHMENT_COUNT
+                              }
+                              onClick={() => fileInputRef.current?.click()}
+                              className="text-[#ff8f26] hover:text-[#e57b18] underline cursor-pointer disabled:opacity-50"
+                            >
+                              browse your device
+                            </button>
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            Photos: JPG, PNG, WEBP · Files: PDF, DOC, DOCX, TXT, CSV, SVG ·{' '}
+                            <strong className="text-slate-700">Max 1 MB each</strong> · Up to{' '}
+                            <strong className="text-slate-700">
+                              {MAX_PORTAL_ATTACHMENT_COUNT} per request
+                            </strong>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {reqFileError && (
+                      <p role="alert" className="mt-2 text-xs text-rose-600 leading-relaxed">
+                        {reqFileError}
+                      </p>
+                    )}
+
+                    {reqFiles.length > 0 && (
+                      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {reqFiles.map((item) => {
+                          const extLabel =
+                            getFileExtension(item.file.name).replace('.', '').toUpperCase() ||
+                            'FILE';
+                          return (
+                            <div
+                              key={item.id}
+                              className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                {item.previewUrl ? (
+                                  /* eslint-disable-next-line @next/next/no-img-element */
+                                  <img
+                                    src={item.previewUrl}
+                                    alt={item.file.name}
+                                    className="w-11 h-11 rounded-lg object-cover border border-slate-200 flex-shrink-0 bg-white"
+                                  />
+                                ) : (
+                                  <div className="w-11 h-11 rounded-lg bg-white border border-slate-200 flex items-center justify-center flex-shrink-0">
+                                    <span className="text-[10px] font-mono font-bold text-[#ff8f26]">
+                                      {extLabel}
+                                    </span>
+                                  </div>
+                                )}
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-slate-800 truncate">
+                                    {item.file.name}
+                                  </p>
+                                  <p className="text-[11px] font-mono text-slate-400">
+                                    {formatAttachmentSize(item.file.size)}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                disabled={isSendingReq}
+                                onClick={() => removeRequestFile(item.id)}
+                                aria-label={`Remove ${item.file.name}`}
+                                className="px-2 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer flex-shrink-0 disabled:opacity-50"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="submit"
                     disabled={isSendingReq}
@@ -773,7 +1070,7 @@ export default function ClientPortalView({
                     {isSendingReq ? (
                       <>
                         <LoadingSpinner className="w-4 h-4 text-white" />
-                        <span>Sending Request...</span>
+                        <span>{uploadProgressText || 'Sending Request...'}</span>
                       </>
                     ) : (
                       <span>Submit Request to Indeva</span>
