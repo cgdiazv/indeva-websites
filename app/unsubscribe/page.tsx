@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Email Preferences | Indeva Websites',
-  description: 'Manage your Indeva Websites weekly Monday tips email subscription.',
+  description: 'Manage your Indeva Websites mailing list and email campaign preferences.',
 };
 
 type PageProps = {
@@ -72,12 +72,12 @@ export default async function UnsubscribePage({ searchParams }: PageProps) {
             <>
               <div className="space-y-2">
                 <p className="text-sm text-slate-700 leading-relaxed">
-                  <strong>{email}</strong> has been re-added to our Monday Website Growth Tips
-                  series.
+                  <strong>{email}</strong> has been re-added to Indeva Websites email updates and
+                  campaigns.
                 </p>
                 <p className="text-sm text-slate-500 leading-relaxed">
-                  <strong>{email}</strong> ha sido reactivado en nuestra serie semanal de consejos
-                  para tu sitio web.
+                  <strong>{email}</strong> ha sido reactivado en las listas de correo y campañas de
+                  Indeva Websites.
                 </p>
               </div>
               <div className="pt-2 flex flex-wrap gap-3">
@@ -99,14 +99,15 @@ export default async function UnsubscribePage({ searchParams }: PageProps) {
             <>
               <div className="space-y-2">
                 <p className="text-sm text-slate-700 leading-relaxed">
-                  <strong>{email}</strong> has been unsubscribed from the{' '}
-                  <strong>Monday Website Growth Tips</strong> email series. You will still receive
-                  essential hosting renewal notices and Client Portal login codes.
+                  <strong>{email}</strong> has been unsubscribed from{' '}
+                  <strong>Indeva Websites mailing lists and campaigns</strong>. You will still
+                  receive essential hosting renewal notices and Client Portal login codes.
                 </p>
                 <p className="text-sm text-slate-500 leading-relaxed border-t border-slate-100 pt-3">
-                  <strong>{email}</strong> ha sido dado de baja de los{' '}
-                  <strong>Consejos Semanales de los Lunes</strong>. Seguirás recibiendo avisos
-                  importantes de renovación de hosting y códigos de acceso al Portal de Clientes.
+                  <strong>{email}</strong> ha sido dado de baja de las{' '}
+                  <strong>listas de correo y campañas de Indeva Websites</strong>. Seguirás
+                  recibiendo avisos importantes de renovación de hosting y códigos de acceso al
+                  Portal de Clientes.
                 </p>
               </div>
               <div className="pt-2 flex flex-wrap gap-3">

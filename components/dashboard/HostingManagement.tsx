@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
+import React, { useState, useEffect, useRef, useTransition } from 'react';
 import type { HostingAccount, ClientVaultItem, VaultItemCategory } from '@/lib/hostingUtils';
 import { 
   createHostingAccount, 
@@ -23,7 +23,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending_renewal' | 'overdue' | 'active' | 'suspended'>('all');
   
-  type SortField = 'customerName' | 'planName' | 'amount' | 'renewalDate' | 'status' | 'notes';
+  type SortField = 'customerName' | 'domain' | 'customerEmail' | 'planName' | 'amount' | 'renewalDate' | 'status' | 'notes';
   type SortDirection = 'asc' | 'desc';
 
   const [sortField, setSortField] = useState<SortField>('renewalDate');
@@ -37,8 +37,63 @@ export default function HostingManagement({ initialHostings }: HostingManagement
   const [copyingId, setCopyingId] = useState<string | null>(null);
   const [scanResultsModal, setScanResultsModal] = useState<any | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [openMenu, setOpenMenu] = useState<{
+    hosting: HostingAccount;
+    top?: number;
+    bottom?: number;
+    right: number;
+  } | null>(null);
+  const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const handleMouseDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (actionMenuRef.current?.contains(target)) return;
+      if (target?.closest('[data-row-menu-trigger="true"]')) return;
+      setOpenMenu(null);
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    const handleViewportChange = () => setOpenMenu(null);
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', handleViewportChange, true);
+    window.addEventListener('resize', handleViewportChange);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleViewportChange, true);
+      window.removeEventListener('resize', handleViewportChange);
+    };
+  }, [openMenu]);
+
+  const toggleRowMenu = (hosting: HostingAccount, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (openMenu?.hosting.id === hosting.id) {
+      setOpenMenu(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const right = Math.max(8, window.innerWidth - rect.right);
+    const spaceBelow = window.innerHeight - rect.bottom;
+    if (spaceBelow < 210) {
+      setOpenMenu({
+        hosting,
+        bottom: window.innerHeight - rect.top + 6,
+        right,
+      });
+    } else {
+      setOpenMenu({
+        hosting,
+        top: rect.bottom + 6,
+        right,
+      });
+    }
+  };
 
   useEffect(() => {
     const handleOpen = () => {
@@ -338,47 +393,14 @@ export default function HostingManagement({ initialHostings }: HostingManagement
         </div>
       </div>
 
-      {/* Control Bar: Search, Filters, and Action Buttons */}
-      <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-200/80 space-y-4">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </span>
-            <input
-              type="text"
-              placeholder="Search customer, domain, plan..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors"
-            />
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={handleRunAutoScan}
-              disabled={isPending}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-lg border border-amber-200/80 transition-colors disabled:opacity-50 shadow-sm"
-              title="Run automated scan and email customers whose renewal is approaching (with 48h cooldown)"
-            >
-              <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              Auto-Reminders Scan
-            </button>
-          </div>
-        </div>
-
-        {/* Filter Pills & Sorting */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
-          <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+      {/* Control Bar: Filters, Search, Sorting, and Action Buttons */}
+      <div className="bg-white rounded-xl shadow-xs p-4 border border-slate-200/80">
+        <div className="flex flex-col xl:flex-row xl:flex-wrap xl:items-center justify-between gap-3">
+          {/* Status Filter Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 min-w-0">
             <button
               onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === 'all'
                   ? 'bg-gray-900 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -388,7 +410,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
             </button>
             <button
               onClick={() => setStatusFilter('pending_renewal')}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === 'pending_renewal'
                   ? 'bg-amber-500 text-white'
                   : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
@@ -398,7 +420,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
             </button>
             <button
               onClick={() => setStatusFilter('overdue')}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === 'overdue'
                   ? 'bg-rose-600 text-white'
                   : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
@@ -408,7 +430,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
             </button>
             <button
               onClick={() => setStatusFilter('active')}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === 'active'
                   ? 'bg-emerald-600 text-white'
                   : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
@@ -418,7 +440,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
             </button>
             <button
               onClick={() => setStatusFilter('suspended')}
-              className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === 'suspended'
                   ? 'bg-gray-700 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -428,48 +450,120 @@ export default function HostingManagement({ initialHostings }: HostingManagement
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            <span>Sort by:</span>
-            <select
-              value={`${sortField}-${sortDirection}`}
-              onChange={(e) => {
-                const [field, dir] = e.target.value.split('-') as [SortField, SortDirection];
-                setSortField(field);
-                setSortDirection(dir);
-              }}
-              className="bg-gray-50 border border-gray-200 rounded-md px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-orange-500"
+          {/* Search, Sort by Dropdown, and Auto-Reminders Scan */}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 shrink-0 xl:ml-auto">
+            {/* Search Box (left of Sort by) */}
+            <div className="relative flex-1 sm:flex-none sm:w-56 2xl:w-64">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                placeholder="Search customer, domain, plan..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Sort By Dropdown */}
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <span className="whitespace-nowrap">Sort by:</span>
+              <select
+                value={`${sortField}-${sortDirection}`}
+                onChange={(e) => {
+                  const [field, dir] = e.target.value.split('-') as [SortField, SortDirection];
+                  setSortField(field);
+                  setSortDirection(dir);
+                }}
+                className="flex-1 sm:flex-none bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
+              >
+                <option value="renewalDate-asc">Renewal Date (Earliest first)</option>
+                <option value="renewalDate-desc">Renewal Date (Latest first)</option>
+                <option value="customerName-asc">Customer Name (A-Z)</option>
+                <option value="customerName-desc">Customer Name (Z-A)</option>
+                <option value="amount-desc">Price (High to Low)</option>
+                <option value="amount-asc">Price (Low to High)</option>
+                <option value="status-asc">Status (A-Z)</option>
+              </select>
+            </div>
+
+            {/* Auto-Reminders Scan */}
+            <button
+              onClick={handleRunAutoScan}
+              disabled={isPending}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-xl border border-amber-200/80 transition-colors disabled:opacity-50 shadow-2xs whitespace-nowrap"
+              title="Run automated scan and email customers whose renewal is approaching (with 48h cooldown)"
             >
-              <option value="renewalDate-asc">Renewal Date (Earliest first)</option>
-              <option value="renewalDate-desc">Renewal Date (Latest first)</option>
-              <option value="customerName-asc">Customer Name (A-Z)</option>
-              <option value="customerName-desc">Customer Name (Z-A)</option>
-              <option value="amount-desc">Price (High to Low)</option>
-              <option value="amount-asc">Price (Low to High)</option>
-              <option value="status-asc">Status (A-Z)</option>
-            </select>
+              <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Auto-Reminders Scan
+            </button>
           </div>
         </div>
       </div>
 
       {/* Hosting Accounts Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200/80 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-xs overflow-hidden border border-slate-200/80">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Hosting Accounts</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Manage active customer domains, renewal schedules, and billing plans</p>
+          </div>
+          <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+            {filteredHostings.length} records
+          </span>
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50/75 select-none">
+          <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <thead className="bg-slate-50/75 border-b border-slate-200/80 select-none">
               <tr>
                 <th
                   onClick={() => handleSort('customerName')}
-                  className="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors group"
-                  title="Click to sort by Customer & Domain"
+                  className="px-4 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors group whitespace-nowrap"
+                  title="Click to sort by Customer"
                 >
                   <div className="flex items-center gap-1">
-                    <span>Customer & Domain</span>
+                    <span>Customer</span>
                     {renderSortIcon('customerName')}
                   </div>
                 </th>
                 <th
+                  onClick={() => handleSort('domain')}
+                  className="px-4 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors group whitespace-nowrap w-[160px] max-w-[160px]"
+                  title="Click to sort by Website"
+                >
+                  <div className="flex items-center gap-1">
+                    <span>Website</span>
+                    {renderSortIcon('domain')}
+                  </div>
+                </th>
+                <th
+                  onClick={() => handleSort('customerEmail')}
+                  className="px-4 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors group whitespace-nowrap"
+                  title="Click to sort by Email"
+                >
+                  <div className="flex items-center gap-1">
+                    <span>Email</span>
+                    {renderSortIcon('customerEmail')}
+                  </div>
+                </th>
+                <th
                   onClick={() => handleSort('amount')}
-                  className="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors group"
+                  className="px-4 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors group whitespace-nowrap"
                   title="Click to sort by Plan & Price"
                 >
                   <div className="flex items-center gap-1">
@@ -479,7 +573,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
                 </th>
                 <th
                   onClick={() => handleSort('renewalDate')}
-                  className="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors group"
+                  className="px-4 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors group whitespace-nowrap"
                   title="Click to sort by Renewal Date"
                 >
                   <div className="flex items-center gap-1">
@@ -489,7 +583,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
                 </th>
                 <th
                   onClick={() => handleSort('status')}
-                  className="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors group"
+                  className="px-4 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors group whitespace-nowrap"
                   title="Click to sort by Status"
                 >
                   <div className="flex items-center gap-1">
@@ -499,7 +593,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
                 </th>
                 <th
                   onClick={() => handleSort('notes')}
-                  className="px-6 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors group"
+                  className="px-4 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors group whitespace-nowrap"
                   title="Click to sort by Notes"
                 >
                   <div className="flex items-center gap-1">
@@ -507,15 +601,15 @@ export default function HostingManagement({ initialHostings }: HostingManagement
                     {renderSortIcon('notes')}
                   </div>
                 </th>
-                <th className="px-6 py-3.5 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                <th className="px-4 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white divide-y divide-slate-100">
               {filteredHostings.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-16 text-center text-gray-500">
+                  <td colSpan={8} className="px-6 py-16 text-center text-gray-500">
                     <div className="max-w-sm mx-auto space-y-3">
                       <div className="w-12 h-12 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center mx-auto">
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -549,25 +643,9 @@ export default function HostingManagement({ initialHostings }: HostingManagement
 
                   return (
                     <tr key={hosting.id} className="hover:bg-gray-50/70 transition-colors">
-                      {/* Customer & Domain */}
-                      <td className="px-6 py-4">
+                      {/* Customer */}
+                      <td className="px-4 py-4">
                         <div className="font-semibold text-gray-900">{hosting.customerName}</div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <a 
-                            href={`https://${hosting.domain}`} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-xs font-mono text-orange-600 hover:text-orange-700 hover:underline flex items-center gap-1"
-                          >
-                            {hosting.domain}
-                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                            </svg>
-                          </a>
-                        </div>
-                        {hosting.customerEmail && (
-                          <div className="text-xs text-gray-400 mt-0.5 truncate max-w-xs">{hosting.customerEmail}</div>
-                        )}
                         {hosting.lastReminderSentAt && (
                           <div className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/60 rounded px-1.5 py-0.5 w-fit font-medium flex items-center gap-1 mt-1.5">
                             <svg className="w-3 h-3 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -586,8 +664,39 @@ export default function HostingManagement({ initialHostings }: HostingManagement
                         )}
                       </td>
 
+                      {/* Website */}
+                      <td className="px-4 py-4 w-[160px] max-w-[160px]">
+                        {hosting.domain ? (
+                          <a
+                            href={`https://${hosting.domain}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={hosting.domain}
+                            className="text-xs font-mono text-orange-600 hover:text-orange-700 hover:underline inline-flex items-center gap-1 max-w-full"
+                          >
+                            <span className="truncate">{hosting.domain}</span>
+                            <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                          </a>
+                        ) : (
+                          <span className="text-xs text-gray-400">-</span>
+                        )}
+                      </td>
+
+                      {/* Email */}
+                      <td className="px-4 py-4 max-w-[220px]">
+                        {hosting.customerEmail ? (
+                          <span className="text-xs text-gray-600 truncate block" title={hosting.customerEmail}>
+                            {hosting.customerEmail}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-gray-400">-</span>
+                        )}
+                      </td>
+
                       {/* Plan & Price */}
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-4">
                         <div className="text-gray-900 font-medium">{hosting.planName}</div>
                         <div className="text-xs text-gray-500 mt-0.5">
                           <span className="font-bold text-gray-800">${hosting.amount.toFixed(2)}</span>
@@ -596,7 +705,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
                       </td>
 
                       {/* Renewal Date */}
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         <div className="font-medium text-gray-900">
                           {new Date(hosting.renewalDate + 'T00:00:00').toLocaleDateString(undefined, {
                             year: 'numeric',
@@ -618,7 +727,7 @@ export default function HostingManagement({ initialHostings }: HostingManagement
                       </td>
 
                       {/* Status Badge */}
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-4 py-4 whitespace-nowrap">
                         {hosting.status === 'suspended' || hosting.status === 'cancelled' ? (
                           <span className="px-2.5 py-1 inline-flex text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
                             {hosting.status}
@@ -639,75 +748,52 @@ export default function HostingManagement({ initialHostings }: HostingManagement
                       </td>
 
                       {/* Notes */}
-                      <td className="px-6 py-4 max-w-[200px]">
+                      <td className="px-4 py-4 max-w-[180px]">
                         <p className="text-xs text-gray-500 truncate" title={hosting.notes || ''}>
                           {hosting.notes || '-'}
                         </p>
                       </td>
 
                       {/* Actions */}
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-xs font-medium space-x-1.5">
-                        {/* Send Email Reminder Button */}
-                        <button
-                          onClick={() => setEmailModalHosting(hosting)}
-                          className="px-2.5 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-md border border-amber-200 transition-colors inline-flex items-center gap-1 font-semibold"
-                          title={`Send custom payment reminder email to ${hosting.customerEmail || 'customer'}`}
-                        >
-                          <svg className="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                          </svg>
-                          Email
-                        </button>
-
-                        {/* Copy Stripe Payment Link Button */}
-                        <button
-                          onClick={() => handleCopyLink(hosting)}
-                          disabled={copyingId === hosting.id}
-                          className="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-md border border-indigo-200 transition-colors inline-flex items-center gap-1 font-semibold disabled:opacity-50"
-                          title="Generate & copy custom Stripe checkout link"
-                        >
-                          {copyingId === hosting.id ? (
-                            <LoadingSpinner className="w-3.5 h-3.5 text-indigo-600" />
-                          ) : (
-                            <svg className="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                      <td className="px-4 py-4 whitespace-nowrap text-right text-xs font-medium">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {/* Primary Visible Action Icon: Edit */}
+                          <button
+                            type="button"
+                            onClick={() => setEditingHosting(hosting)}
+                            className="inline-flex items-center justify-center w-8 h-8 bg-gray-50 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors cursor-pointer"
+                            title="Edit account"
+                            aria-label={`Edit ${hosting.customerName}`}
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
-                          )}
-                          Copy Link
-                        </button>
+                          </button>
 
-                        {/* Quick Renew +1y Button */}
-                        <button
-                          onClick={() => handleQuickRenew(hosting.id, hosting.customerName)}
-                          disabled={isPending}
-                          className="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-md border border-emerald-200 transition-colors inline-flex items-center gap-1 font-semibold disabled:opacity-50"
-                          title="Manually advance renewal date by 1 year"
-                        >
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                          </svg>
-                          +1y
-                        </button>
-
-                        {/* Edit Button */}
-                        <button
-                          onClick={() => setEditingHosting(hosting)}
-                          className="px-2 py-1 bg-gray-50 text-gray-700 hover:bg-gray-100 rounded-md border border-gray-200 transition-colors"
-                          title="Edit details"
-                        >
-                          Edit
-                        </button>
-
-                        {/* Delete Button */}
-                        <button
-                          onClick={() => setDeletingId(hosting.id)}
-                          className="px-1.5 py-1 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
-                          title="Delete account"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                          </svg>
-                        </button>
+                          {/* Three-Dots Menu Trigger */}
+                          <button
+                            type="button"
+                            data-row-menu-trigger="true"
+                            onClick={(e) => toggleRowMenu(hosting, e)}
+                            aria-haspopup="menu"
+                            aria-expanded={openMenu?.hosting.id === hosting.id}
+                            aria-label={`More actions for ${hosting.customerName}`}
+                            title="More actions"
+                            className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors cursor-pointer ${
+                              openMenu?.hosting.id === hosting.id
+                                ? 'bg-gray-100 text-gray-900 border-gray-300'
+                                : 'bg-white text-gray-500 hover:text-gray-900 hover:bg-gray-100 border-gray-200'
+                            }`}
+                          >
+                            {copyingId === hosting.id ? (
+                              <LoadingSpinner className="w-4 h-4 text-indigo-600" />
+                            ) : (
+                              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" />
+                              </svg>
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -717,6 +803,89 @@ export default function HostingManagement({ initialHostings }: HostingManagement
           </table>
         </div>
       </div>
+
+      {/* Floating Row Actions Menu */}
+      {openMenu && (
+        <div
+          ref={actionMenuRef}
+          role="menu"
+          style={{
+            position: 'fixed',
+            right: `${openMenu.right}px`,
+            ...(openMenu.top !== undefined ? { top: `${openMenu.top}px` } : {}),
+            ...(openMenu.bottom !== undefined ? { bottom: `${openMenu.bottom}px` } : {}),
+          }}
+          className="z-50 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 text-xs font-medium text-gray-700"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              const target = openMenu.hosting;
+              setOpenMenu(null);
+              setEmailModalHosting(target);
+            }}
+            className="w-full px-3.5 py-2 text-left hover:bg-amber-50 hover:text-amber-800 flex items-center gap-2.5 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span>Send Email</span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            disabled={copyingId === openMenu.hosting.id}
+            onClick={() => {
+              const target = openMenu.hosting;
+              setOpenMenu(null);
+              handleCopyLink(target);
+            }}
+            className="w-full px-3.5 py-2 text-left hover:bg-indigo-50 hover:text-indigo-800 flex items-center gap-2.5 transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            <svg className="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            <span>Copy Payment Link</span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            disabled={isPending}
+            onClick={() => {
+              const target = openMenu.hosting;
+              setOpenMenu(null);
+              handleQuickRenew(target.id, target.customerName);
+            }}
+            className="w-full px-3.5 py-2 text-left hover:bg-emerald-50 hover:text-emerald-800 flex items-center gap-2.5 transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Quick Renew (+1y)</span>
+          </button>
+
+          <div className="my-1 border-t border-gray-100" />
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              const targetId = openMenu.hosting.id;
+              setOpenMenu(null);
+              setDeletingId(targetId);
+            }}
+            className="w-full px-3.5 py-2 text-left text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Delete Account</span>
+          </button>
+        </div>
+      )}
 
       {/* Add / Edit Hosting Modal */}
       {(isAddModalOpen || editingHosting) && (

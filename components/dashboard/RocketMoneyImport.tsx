@@ -8,7 +8,12 @@ import { importRocketMoneyExpenses, previewRocketMoneyImport } from '@/app/actio
 
 const MAX_FILE_BYTES = 500_000;
 
-export default function RocketMoneyImport() {
+interface RocketMoneyImportProps {
+  iconOnly?: boolean;
+  onImported?: (message: string) => void;
+}
+
+export default function RocketMoneyImport({ iconOnly = false, onImported }: RocketMoneyImportProps = {}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -83,8 +88,10 @@ export default function RocketMoneyImport() {
       const result = await importRocketMoneyExpenses(selections);
       if (!result.success) setError(result.error);
       else {
+        const message = `Imported ${result.count} expense${result.count === 1 ? '' : 's'}.`;
         close();
-        setNotice(`Imported ${result.count} expense${result.count === 1 ? '' : 's'}.`);
+        if (onImported) onImported(message);
+        else setNotice(message);
         router.refresh();
       }
     } catch (error) {
@@ -97,12 +104,30 @@ export default function RocketMoneyImport() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => { setNotice(''); setOpen(true); }} className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-semibold">
-          Import Rocket Money CSV
+      {iconOnly ? (
+        <button
+          type="button"
+          onClick={() => {
+            setNotice('');
+            onImported?.('');
+            setOpen(true);
+          }}
+          title="Import Rocket Money CSV"
+          aria-label="Import Rocket Money CSV"
+          className="inline-flex items-center justify-center w-[34px] h-[34px] bg-slate-50 hover:bg-slate-900 text-slate-600 hover:text-white border border-slate-200 hover:border-slate-900 rounded-xl transition-colors shrink-0 cursor-pointer"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
         </button>
-        {notice && <span role="status" className="text-sm text-emerald-700">{notice}</span>}
-      </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => { setNotice(''); setOpen(true); }} className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-semibold">
+            Import Rocket Money CSV
+          </button>
+          {notice && <span role="status" className="text-sm text-emerald-700">{notice}</span>}
+        </div>
+      )}
       {open && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div role="dialog" aria-modal="true" aria-labelledby="rocket-import-title" className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col">

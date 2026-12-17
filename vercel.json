@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/cron/send-weekly-tips",
-      "schedule": "0 15 * * 1"
+      "schedule": "0 15 * * *"
     }
   ]
 }
