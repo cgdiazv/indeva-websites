@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
-import { dispatchWeeklyTipSeries } from '@/app/actions/weeklyTips';
+import { dispatchScheduledCampaigns } from '@/app/actions/mailing';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 /**
- * Automated Monday Cron Endpoint for Indeva Weekly Website Growth Tips.
- * Triggered every Monday via Vercel Cron (vercel.json -> "0 15 * * 1").
+ * Automated Cron Endpoint for Scheduled Indeva Mailing Campaigns
+ * (including Monday Website Tips Series and any weekly scheduled campaigns).
+ * Triggered daily via Vercel Cron (vercel.json -> "0 15 * * *") and only
+ * dispatches enabled campaigns scheduled for the current weekday in America/Chicago.
  * URL: /api/cron/send-weekly-tips
  */
 export async function GET(request: Request) {
@@ -17,12 +19,13 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const result = await dispatchWeeklyTipSeries({
-    trigger: 'cron',
-    cronSecret,
-  });
-
-  return NextResponse.json(result, { status: result.success ? 200 : 500 });
+  try {
+    const result = await dispatchScheduledCampaigns({ cronSecret });
+    return NextResponse.json(result, { status: 200 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Scheduled campaign dispatch failed.';
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  }
 }
 
 export async function POST(request: Request) {

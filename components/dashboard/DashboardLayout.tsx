@@ -209,7 +209,7 @@ export default function DashboardLayout({
                     <svg className={`w-5 h-5 ${activeTab === 'expenses' ? 'text-white' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
-                    <span>Expenses (Gastos)</span>
+                    <span>Expenses</span>
                   </div>
                   <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                     activeTab === 'expenses' 
@@ -233,7 +233,7 @@ export default function DashboardLayout({
                     <svg className={`w-5 h-5 ${activeTab === 'emails' ? 'text-white' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
-                    <span>Monday Tips Series</span>
+                    <span>Mailing Lists</span>
                   </div>
                   <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                     activeTab === 'emails'
@@ -352,10 +352,10 @@ export default function DashboardLayout({
                 : activeTab === 'hostings'
                   ? 'Hosting Accounts & Renewals'
                   : activeTab === 'emails'
-                    ? 'Monday Website Tips Series'
+                    ? 'Mailing Lists & Campaigns'
                     : activeTab === 'requests'
                       ? 'Client Change Requests'
-                      : 'Company Expenses (Gastos)'}
+                      : 'Company Expenses'}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
               {activeTab === 'sales' 
@@ -363,7 +363,7 @@ export default function DashboardLayout({
                 : activeTab === 'hostings'
                   ? 'Customer domain lifecycle, renewal deadlines, and recurring revenue management'
                   : activeTab === 'emails'
-                    ? 'Automated bilingual (EN + ES) Monday emails helping active hosting clients grow their websites'
+                    ? 'Create mailing lists, add subscribers, and run broadcasts or recurring email series'
                     : activeTab === 'requests'
                       ? 'Incoming website updates, email help, and backup requests submitted via the Client Portal'
                       : 'Track operational costs, software subscriptions, vendors and business deductions'}
@@ -420,14 +420,14 @@ export default function DashboardLayout({
               <button
                 type="button"
                 onClick={() => {
-                  window.dispatchEvent(new CustomEvent('open-add-episode-modal'));
+                  window.dispatchEvent(new CustomEvent('open-new-campaign-modal'));
                 }}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs hover:from-orange-600 hover:to-amber-600 active:scale-98 transition-all cursor-pointer"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
-                <span>New Episode</span>
+                <span>New Campaign</span>
               </button>
             )}
           </div>

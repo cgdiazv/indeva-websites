@@ -2,23 +2,21 @@ import { db } from '@/lib/firebaseAdmin';
 import { type HostingAccount, calculateRenewalStatus } from '@/lib/hostingUtils';
 import type { ExpenseRecord } from '@/lib/expenseUtils';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import SalesManagement from '@/components/dashboard/SalesManagement';
+import SalesManagement, { type SaleRecord } from '@/components/dashboard/SalesManagement';
 import ExpensesManagement from '@/components/dashboard/ExpensesManagement';
-import WeeklyTipsManagement from '@/components/dashboard/WeeklyTipsManagement';
+import MailingManagement from '@/components/dashboard/MailingManagement';
 import ChangeRequestsManagement from '@/components/dashboard/ChangeRequestsManagement';
 import type { ClientChangeRequest } from '@/lib/changeRequests';
 import {
-  getWeeklyTipsDispatchLogs,
-  getWeeklyTipsRecipients,
-  getWeeklyTipsState,
-} from '@/lib/weeklyTipsServer';
-import {
-  DEFAULT_WEEKLY_TIPS_EPISODES,
-  type WeeklyTipEpisode,
-  type WeeklyTipsConfig,
-  type WeeklyTipsDispatchLog,
-  type WeeklyTipsRecipient,
-} from '@/lib/weeklyTips';
+  getAllCampaigns,
+  getAllDispatchLogs,
+  getAllMailingLists,
+} from '@/lib/mailingServer';
+import type {
+  MailingCampaign,
+  MailingDispatchLog,
+  MailingList,
+} from '@/lib/mailing';
 import { requireAdminSession } from '@/lib/adminSession';
 import { redirect } from 'next/navigation';
 
@@ -104,46 +102,37 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
   const startDate = resolvedSearchParams.startDate;
   const endDate = resolvedSearchParams.endDate;
 
-  let allSalesData: any[] = [];
+  let allSalesData: SaleRecord[] = [];
   let hostingsData: HostingAccount[] = [];
   let allExpensesData: ExpenseRecord[] = [];
-  let weeklyTipsConfig: WeeklyTipsConfig = {
-    enabled: true,
-    nextEpisodeIndex: 0,
-    updatedAt: new Date().toISOString(),
-  };
-  let weeklyTipsEpisodes: WeeklyTipEpisode[] = DEFAULT_WEEKLY_TIPS_EPISODES;
-  let weeklyTipsRecipients: WeeklyTipsRecipient[] = [];
-  let weeklyTipsLogs: WeeklyTipsDispatchLog[] = [];
+  let mailingLists: MailingList[] = [];
+  let mailingCampaigns: MailingCampaign[] = [];
+  let mailingLogs: MailingDispatchLog[] = [];
   let changeRequestsData: ClientChangeRequest[] = [];
 
   try {
-    // Fetch records in parallel from Firestore collections
+    // Fetch records in parallel from 'sales', 'hosting_accounts', 'expenses', 'client_change_requests', and mailing collections
     const [
       salesSnapshot,
       hostingsSnapshot,
       expensesSnapshot,
       changeRequestsSnapshot,
-      tipsState,
-      tipsRecipients,
-      tipsLogs,
+      fetchedLists,
+      fetchedCampaigns,
+      fetchedLogs,
     ] = await Promise.all([
       db.collection('sales').orderBy('date', 'desc').get(),
       db.collection('hosting_accounts').orderBy('renewalDate', 'asc').get(),
       db.collection('expenses').get(),
       db.collection('client_change_requests').orderBy('createdAt', 'desc').limit(200).get().catch(() => null),
-      getWeeklyTipsState().catch(() => ({
-        config: weeklyTipsConfig,
-        episodes: DEFAULT_WEEKLY_TIPS_EPISODES,
-      })),
-      getWeeklyTipsRecipients().catch(() => [] as WeeklyTipsRecipient[]),
-      getWeeklyTipsDispatchLogs(20).catch(() => [] as WeeklyTipsDispatchLog[]),
+      getAllMailingLists().catch(() => [] as MailingList[]),
+      getAllCampaigns().catch(() => [] as MailingCampaign[]),
+      getAllDispatchLogs(50).catch(() => [] as MailingDispatchLog[]),
     ]);
 
-    weeklyTipsConfig = tipsState.config;
-    weeklyTipsEpisodes = tipsState.episodes;
-    weeklyTipsRecipients = tipsRecipients;
-    weeklyTipsLogs = tipsLogs;
+    mailingLists = fetchedLists;
+    mailingCampaigns = fetchedCampaigns;
+    mailingLogs = fetchedLogs;
 
     changeRequestsData = changeRequestsSnapshot
       ? changeRequestsSnapshot.docs.map((doc) => {
@@ -177,7 +166,7 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
     allSalesData = salesSnapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data(),
-    }));
+    })) as SaleRecord[];
 
     hostingsData = hostingsSnapshot.docs.map(doc => {
       const data = doc.data();
@@ -254,11 +243,10 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
   );
 
   const emailsTabContent = (
-    <WeeklyTipsManagement
-      initialConfig={weeklyTipsConfig}
-      initialEpisodes={weeklyTipsEpisodes}
-      initialRecipients={weeklyTipsRecipients}
-      initialLogs={weeklyTipsLogs}
+    <MailingManagement
+      initialLists={mailingLists}
+      initialCampaigns={mailingCampaigns}
+      initialLogs={mailingLogs}
     />
   );
 
@@ -266,7 +254,13 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
     <ChangeRequestsManagement initialRequests={changeRequestsData} />
   );
 
-  const subscribedTipsCount = weeklyTipsRecipients.filter((r) => !r.unsubscribed).length;
+  const uniqueSubscribedSet = new Set<string>();
+  for (const list of mailingLists) {
+    for (const member of list.members) {
+      if (!member.unsubscribed) uniqueSubscribedSet.add(member.email);
+    }
+  }
+  const subscribedTipsCount = uniqueSubscribedSet.size;
   const openChangeRequestsCount = changeRequestsData.filter(
     (r) => r.status !== 'completed'
   ).length;

@@ -323,58 +323,71 @@ export default function ExpensesManagement({
         </div>
       </div>
 
-      {/* Search and Filters Block */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs space-y-4">
-        {/* Search and Category Dropdown */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <input
-              type="text"
-              placeholder="Search expenses by title, vendor, or notes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all"
-            />
-            <svg
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-              >
-                ✕
-              </button>
-            )}
+      {/* Filters, Search and Category Block */}
+      <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs space-y-3">
+        <div className="flex flex-col xl:flex-row xl:flex-wrap xl:items-center justify-between gap-3">
+          {/* Time Filters on the left */}
+          <div className="min-w-0">
+            <DashboardDateFilter embedded />
           </div>
 
-          {/* Category Filter Dropdown */}
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"
-          >
-            <option value="all">All Categories</option>
-            {EXPENSE_CATEGORIES.map(cat => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+          {/* Search and Category Dropdown to the right of the filters */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 xl:ml-auto">
+            {/* Search Box */}
+            <div className="relative flex-1 sm:w-64 xl:w-60 2xl:w-72">
+              <input
+                type="text"
+                placeholder="Search expenses by title, vendor, or notes..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all"
+              />
+              <svg
+                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Category Filter Dropdown + Rocket Money Import Icon */}
+            <div className="flex items-center gap-2 shrink-0">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="flex-1 sm:flex-none px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"
+              >
+                <option value="all">All Categories</option>
+                {EXPENSE_CATEGORIES.map(cat => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+
+              <RocketMoneyImport
+                iconOnly
+                onImported={(msg) => {
+                  if (msg) showFeedback('success', msg);
+                }}
+              />
+            </div>
+          </div>
         </div>
 
-        {/* Time Filters below search in the same block */}
-        <div className="pt-3 border-t border-slate-100 space-y-3">
-          <DashboardDateFilter embedded />
-
-          {/* Filter Status Badge */}
-          {period !== 'all' && (
+        {/* Filter Status Badge */}
+        {period !== 'all' && (
+          <div className="pt-3 border-t border-slate-100">
             <div className="flex items-center justify-between text-xs text-gray-500 bg-rose-50/50 border border-rose-100 px-3.5 py-2.5 rounded-xl shadow-2xs">
               <span>
                 Showing <strong className="text-gray-900">{expenses.length}</strong> of{' '}
@@ -387,11 +400,9 @@ export default function ExpensesManagement({
                 </span>
               )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-
-      <RocketMoneyImport />
 
       {/* Expenses Table */}
       <div className="bg-white rounded-xl shadow-xs overflow-hidden border border-slate-200/80">
@@ -434,7 +445,7 @@ export default function ExpensesManagement({
               <thead className="bg-slate-50/75 border-b border-slate-200/80 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
                 <tr>
                   <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4">Description</th>
+                  <th className="py-3 px-4 w-[220px] max-w-[220px]">Description</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Vendor / Supplier</th>
                   <th className="py-3 px-4">Payment Method</th>
@@ -449,10 +460,14 @@ export default function ExpensesManagement({
                     <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-600">
                       {formatDateDisplay(exp.date)}
                     </td>
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-900">{exp.title}</div>
+                    <td className="py-3.5 px-4 w-[220px] max-w-[220px]">
+                      <div className="font-semibold text-slate-900 truncate" title={exp.title}>
+                        {exp.title}
+                      </div>
                       {exp.notes && (
-                        <div className="text-xs text-slate-400 truncate max-w-xs">{exp.notes}</div>
+                        <div className="text-xs text-slate-400 truncate" title={exp.notes}>
+                          {exp.notes}
+                        </div>
                       )}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
