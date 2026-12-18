@@ -5,6 +5,8 @@ import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import SalesManagement from '@/components/dashboard/SalesManagement';
 import ExpensesManagement from '@/components/dashboard/ExpensesManagement';
 import WeeklyTipsManagement from '@/components/dashboard/WeeklyTipsManagement';
+import ChangeRequestsManagement from '@/components/dashboard/ChangeRequestsManagement';
+import type { ClientChangeRequest } from '@/lib/changeRequests';
 import {
   getWeeklyTipsDispatchLogs,
   getWeeklyTipsRecipients,
@@ -113,13 +115,15 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
   let weeklyTipsEpisodes: WeeklyTipEpisode[] = DEFAULT_WEEKLY_TIPS_EPISODES;
   let weeklyTipsRecipients: WeeklyTipsRecipient[] = [];
   let weeklyTipsLogs: WeeklyTipsDispatchLog[] = [];
+  let changeRequestsData: ClientChangeRequest[] = [];
 
   try {
-    // Fetch records in parallel from 'sales', 'hosting_accounts', 'expenses', and weekly tips collections
+    // Fetch records in parallel from Firestore collections
     const [
       salesSnapshot,
       hostingsSnapshot,
       expensesSnapshot,
+      changeRequestsSnapshot,
       tipsState,
       tipsRecipients,
       tipsLogs,
@@ -127,6 +131,7 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
       db.collection('sales').orderBy('date', 'desc').get(),
       db.collection('hosting_accounts').orderBy('renewalDate', 'asc').get(),
       db.collection('expenses').get(),
+      db.collection('client_change_requests').orderBy('createdAt', 'desc').limit(200).get().catch(() => null),
       getWeeklyTipsState().catch(() => ({
         config: weeklyTipsConfig,
         episodes: DEFAULT_WEEKLY_TIPS_EPISODES,
@@ -139,6 +144,35 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
     weeklyTipsEpisodes = tipsState.episodes;
     weeklyTipsRecipients = tipsRecipients;
     weeklyTipsLogs = tipsLogs;
+
+    changeRequestsData = changeRequestsSnapshot
+      ? changeRequestsSnapshot.docs.map((doc) => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            hostingId: String(data.hostingId || ''),
+            customerName: String(data.customerName || 'Client'),
+            customerEmail: String(data.customerEmail || ''),
+            domain: String(data.domain || ''),
+            category: String(data.category || 'General Support'),
+            subject: String(data.subject || data.category || 'Change Request'),
+            details: String(data.details || ''),
+            attachments: Array.isArray(data.attachments) ? data.attachments : [],
+            status:
+              data.status === 'in_progress' || data.status === 'completed'
+                ? data.status
+                : 'new',
+            adminNotes: typeof data.adminNotes === 'string' ? data.adminNotes : '',
+            createdAt: String(data.createdAt || ''),
+            updatedAt: String(data.updatedAt || data.createdAt || ''),
+            completedAt: typeof data.completedAt === 'string' && data.completedAt ? data.completedAt : undefined,
+            completionNotifiedAt:
+              typeof data.completionNotifiedAt === 'string' && data.completionNotifiedAt
+                ? data.completionNotifiedAt
+                : undefined,
+          } satisfies ClientChangeRequest;
+        })
+      : [];
 
     allSalesData = salesSnapshot.docs.map(doc => ({
       id: doc.id,
@@ -228,7 +262,15 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
     />
   );
 
+  const requestsTabContent = (
+    <ChangeRequestsManagement initialRequests={changeRequestsData} />
+  );
+
   const subscribedTipsCount = weeklyTipsRecipients.filter((r) => !r.unsubscribed).length;
+  const openChangeRequestsCount = changeRequestsData.filter(
+    (r) => r.status !== 'completed'
+  ).length;
+  const newChangeRequestsCount = changeRequestsData.filter((r) => r.status === 'new').length;
 
   return (
     <DashboardLayout
@@ -241,6 +283,9 @@ export default async function SalesDashboard({ searchParams }: PageProps) {
       expensesCount={expensesData.length}
       emailsContent={emailsTabContent}
       emailsSubscribersCount={subscribedTipsCount}
+      requestsContent={requestsTabContent}
+      openRequestsCount={openChangeRequestsCount}
+      newRequestsCount={newChangeRequestsCount}
     />
   );
 }

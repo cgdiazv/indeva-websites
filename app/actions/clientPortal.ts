@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { Resend } from 'resend';
 import { db } from '@/lib/firebaseAdmin';
 import { requireClientSession } from '@/lib/clientSession';
@@ -382,6 +383,32 @@ export async function submitClientSupportRequest(input: {
     if (adminResult.error) {
       console.error('Failed sending portal support request:', adminResult.error);
       return { success: false, error: 'Could not dispatch your request. Please email web@indevasa.com.' };
+    }
+
+    // Persist request log in Firestore for Indeva Dashboard tracking
+    const nowIso = new Date().toISOString();
+    try {
+      await db.collection('client_change_requests').add({
+        hostingId,
+        customerName,
+        customerEmail: session.email,
+        domain,
+        category,
+        subject: subject || category,
+        details,
+        attachments: loadedAttachments.map((att) => ({
+          filename: att.filename,
+          size: att.size,
+          contentType: att.contentType,
+        })),
+        status: 'new',
+        adminNotes: '',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+      revalidatePath('/dashboard');
+    } catch (logError) {
+      console.error('Portal request emailed, but failed saving Firestore log:', logError);
     }
 
     // Small pause before client confirmation to stay comfortably within Resend rate limits

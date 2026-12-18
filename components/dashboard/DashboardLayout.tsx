@@ -18,7 +18,12 @@ interface DashboardLayoutProps {
   expensesCount: number;
   emailsContent?: React.ReactNode;
   emailsSubscribersCount?: number;
+  requestsContent?: React.ReactNode;
+  openRequestsCount?: number;
+  newRequestsCount?: number;
 }
+
+type DashboardTab = 'sales' | 'hostings' | 'expenses' | 'emails' | 'requests';
 
 export default function DashboardLayout({
   salesContent,
@@ -30,18 +35,24 @@ export default function DashboardLayout({
   expensesCount,
   emailsContent,
   emailsSubscribersCount = 0,
+  requestsContent,
+  openRequestsCount = 0,
+  newRequestsCount = 0,
 }: DashboardLayoutProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const tabParam = searchParams.get('tab');
-  const activeTab: 'sales' | 'hostings' | 'expenses' | 'emails' =
-    tabParam === 'hostings' || tabParam === 'expenses' || tabParam === 'emails'
+  const activeTab: DashboardTab =
+    tabParam === 'hostings' ||
+    tabParam === 'expenses' ||
+    tabParam === 'emails' ||
+    tabParam === 'requests'
       ? tabParam
       : 'sales';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const switchTab = (tab: 'sales' | 'hostings' | 'expenses' | 'emails') => {
+  const switchTab = (tab: DashboardTab) => {
     setIsMobileMenuOpen(false);
     const params = new URLSearchParams(window.location.search);
     params.set('tab', tab);
@@ -232,6 +243,37 @@ export default function DashboardLayout({
                     {emailsSubscribersCount}
                   </span>
                 </button>
+
+                {/* Client Change Requests Log Tab */}
+                <button
+                  onClick={() => switchTab('requests')}
+                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-all ${
+                    activeTab === 'requests'
+                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <svg className={`w-5 h-5 ${activeTab === 'requests' ? 'text-white' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                    <span>Change Requests</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {newRequestsCount > 0 && activeTab !== 'requests' && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-orange-500 text-white">
+                        {newRequestsCount} new
+                      </span>
+                    )}
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                      activeTab === 'requests'
+                        ? 'bg-white/25 text-white'
+                        : 'bg-gray-100 text-gray-600'
+                    }`}>
+                      {openRequestsCount}
+                    </span>
+                  </div>
+                </button>
               </nav>
             </div>
 
@@ -311,7 +353,9 @@ export default function DashboardLayout({
                   ? 'Hosting Accounts & Renewals'
                   : activeTab === 'emails'
                     ? 'Monday Website Tips Series'
-                    : 'Company Expenses (Gastos)'}
+                    : activeTab === 'requests'
+                      ? 'Client Change Requests'
+                      : 'Company Expenses (Gastos)'}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
               {activeTab === 'sales' 
@@ -320,7 +364,9 @@ export default function DashboardLayout({
                   ? 'Customer domain lifecycle, renewal deadlines, and recurring revenue management'
                   : activeTab === 'emails'
                     ? 'Automated bilingual (EN + ES) Monday emails helping active hosting clients grow their websites'
-                    : 'Track operational costs, software subscriptions, vendors and business deductions'}
+                    : activeTab === 'requests'
+                      ? 'Incoming website updates, email help, and backup requests submitted via the Client Portal'
+                      : 'Track operational costs, software subscriptions, vendors and business deductions'}
             </p>
           </div>
 
@@ -396,6 +442,8 @@ export default function DashboardLayout({
           </div>
         ) : activeTab === 'emails' ? (
           <div>{emailsContent}</div>
+        ) : activeTab === 'requests' ? (
+          <div>{requestsContent}</div>
         ) : (
           <div>{expensesContent}</div>
         )}
